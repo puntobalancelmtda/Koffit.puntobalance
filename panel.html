@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kóffit · Pedidos</title>
+<meta name="theme-color" content="#2E3B1B">
+<link rel="icon" href="logo-verde.png">
+<link href="https://fonts.googleapis.com/css2?family=Shirkhand&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--verde:#2E3B1B;--salvia:#7F955C;--khaki:#BDBE87;--crema:#F6F1E7;--blanco:#FFFDF8;--cafe:#6E3720;--suave:#6B6B5C}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Nunito,system-ui,sans-serif;background:var(--crema);color:#2A2A22;min-height:100vh}
+header{background:var(--verde);color:var(--crema);padding:12px 18px;display:flex;align-items:center;gap:14px;position:sticky;top:0;z-index:3}
+header img{height:42px}
+header h1{font:400 20px Shirkhand;flex:1}
+.estado{font-size:12px;font-weight:700;opacity:.85}
+.tabs{display:flex;gap:8px;padding:14px 16px 4px;overflow-x:auto}
+.tabs button{border:0;background:var(--blanco);color:var(--verde);font:800 14px Nunito;padding:9px 16px;border-radius:99px;white-space:nowrap}
+.tabs button.on{background:var(--verde);color:var(--crema)}
+.tabs .b{background:var(--cafe);color:#fff;border-radius:99px;padding:0 8px;margin-left:6px;font-size:12px}
+#lista{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:14px;padding:14px 16px 40px}
+.card{background:var(--blanco);border-radius:18px;padding:16px;box-shadow:0 2px 6px rgba(46,59,27,.08);border-top:6px solid var(--salvia);display:flex;flex-direction:column}
+.card.nuevo{border-top-color:var(--cafe);animation:pulso 1.4s ease-in-out 3}
+@keyframes pulso{50%{box-shadow:0 0 0 6px rgba(110,55,32,.25)}}
+.top{display:flex;justify-content:space-between;align-items:baseline}
+.mesa{font:400 26px Shirkhand;color:var(--verde)}
+.meta{font-size:13px;color:var(--suave);font-weight:700;text-align:right}
+.quien{font-weight:700;margin-top:2px;color:var(--cafe)}
+ul{list-style:none;margin:12px 0;flex:1}
+li{display:flex;gap:10px;padding:6px 0;border-bottom:1px dashed #e0d8c4;font-weight:700}
+li b{min-width:28px;color:var(--cafe)}
+.nota{background:#FFF4D6;border-radius:10px;padding:8px 10px;font-size:14px;margin-bottom:10px}
+.pie{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.total{font-weight:800;font-size:18px}
+.accion{border:0;border-radius:12px;padding:12px 16px;font:800 15px Nunito;color:#fff;background:var(--verde)}
+.accion.prep{background:var(--cafe)}
+.vacio{grid-column:1/-1;text-align:center;color:var(--suave);padding:60px 10px;font-weight:700}
+#login{max-width:340px;margin:18vh auto 0;text-align:center;padding:20px}
+#login img{width:180px;margin-bottom:20px}
+#login input{width:100%;border:1.5px solid #d8d0bc;border-radius:12px;padding:14px;font:700 18px Nunito;text-align:center;letter-spacing:4px}
+#login button{width:100%;margin-top:12px;border:0;background:var(--verde);color:var(--crema);border-radius:12px;padding:14px;font:800 16px Nunito}
+#err{color:#b03a2e;font-weight:700;margin-top:10px;min-height:20px}
+.demo{background:#FFE9B0;color:#6b5000;text-align:center;font-size:12px;padding:6px;font-weight:700}
+</style>
+</head>
+<body>
+<div id="demo" class="demo" hidden>MODO DEMO: ves los pedidos hechos desde este mismo navegador</div>
+
+<div id="login">
+  <img src="logo-verde.png" alt="Kóffit">
+  <input id="pin" type="password" inputmode="numeric" placeholder="PIN" onkeydown="event.key==='Enter'&&entrar()">
+  <button onclick="entrar()">Entrar</button>
+  <div id="err"></div>
+</div>
+
+<div id="app" hidden>
+  <header><img src="logo-crema.png" alt=""><h1>Pedidos</h1><span class="estado" id="est">Conectando…</span></header>
+  <div class="tabs" id="tabs"></div>
+  <div id="lista"></div>
+</div>
+
+<script src="config.js"></script>
+<script>
+let PIN = localStorage.getItem("koffit_pin") || "", filtro = "nuevo", pedidos = [], vistos = null, audio;
+const ESTADOS = { nuevo: "Nuevos", preparando: "En preparación", entregado: "Entregados" };
+if (DEMO) document.getElementById("demo").hidden = false;
+
+async function entrar(){
+  const p = DEMO ? "demo" : (document.getElementById("pin").value.trim() || PIN);
+  try { audio = audio || new (window.AudioContext || window.webkitAudioContext)(); } catch {}
+  const r = await Api.listar(p).catch(() => ({ ok: false, error: "Sin conexión" }));
+  if (!r.ok) { document.getElementById("err").textContent = r.error === "pin" ? "PIN incorrecto" : (r.error || "Error"); return; }
+  PIN = p; localStorage.setItem("koffit_pin", p);
+  document.getElementById("login").hidden = true; document.getElementById("app").hidden = false;
+  procesar(r.pedidos); est("● En línea"); setInterval(cargar, 5000);
+}
+
+async function cargar(){
+  try { const r = await Api.listar(PIN); if (r.ok) { procesar(r.pedidos); est("● En línea · " + new Date().toLocaleTimeString("es-CL", { hour: "2-digit", minute: "2-digit" })); } }
+  catch { est("○ Sin conexión, reintentando…"); }
+}
+const est = t => document.getElementById("est").textContent = t;
+
+function procesar(lista){
+  const hoy = new Date().toDateString();
+  pedidos = lista.filter(p => new Date(p.fecha).toDateString() === hoy).sort((a, b) => b.id - a.id);
+  const ids = new Set(pedidos.map(p => p.id));
+  if (vistos && pedidos.some(p => !vistos.has(p.id) && p.estado === "nuevo")) sonar();
+  vistos = ids; pintar();
+}
+
+function sonar(){
+  if (!audio) return;
+  [0, .18].forEach(t => { const o = audio.createOscillator(), g = audio.createGain(); o.frequency.value = 880; o.connect(g); g.connect(audio.destination);
+    g.gain.setValueAtTime(.25, audio.currentTime + t); g.gain.exponentialRampToValueAtTime(.001, audio.currentTime + t + .15); o.start(audio.currentTime + t); o.stop(audio.currentTime + t + .16); });
+  if (navigator.vibrate) navigator.vibrate([200, 100, 200]);
+}
+
+function pintar(){
+  document.getElementById("tabs").innerHTML = Object.entries(ESTADOS).map(([k, v]) => {
+    const n = pedidos.filter(p => p.estado === k).length;
+    return `<button class="${k === filtro ? "on" : ""}" onclick="filtro='${k}';pintar()">${v}${n && k !== "entregado" ? `<span class="b">${n}</span>` : ""}</button>`;
+  }).join("");
+  const l = pedidos.filter(p => p.estado === filtro);
+  if (filtro === "entregado") l.unshift({ resumen: true });
+  document.getElementById("lista").innerHTML = !pedidos.filter(p => p.estado === filtro).length
+    ? `<div class="vacio">${filtro === "nuevo" ? "Sin pedidos nuevos por ahora ☕" : "Nada por aquí"}</div>`
+    : l.map(p => p.resumen ? resumen() : tarjeta(p)).join("");
+}
+
+function resumen(){
+  const ent = pedidos.filter(p => p.estado === "entregado");
+  return `<div class="card" style="border-top-color:var(--khaki)"><div class="mesa">Hoy</div>
+    <p style="margin-top:8px;font-weight:700">${ent.length} pedidos entregados · ${clp(ent.reduce((a, p) => a + Number(p.total), 0))}</p></div>`;
+}
+
+function tarjeta(p){
+  const items = typeof p.items === "string" ? JSON.parse(p.items) : p.items;
+  const hora = new Date(p.fecha).toLocaleTimeString("es-CL", { hour: "2-digit", minute: "2-digit" });
+  const min = Math.round((Date.now() - new Date(p.fecha)) / 60000);
+  const sig = { nuevo: ["preparando", "Preparar", "prep"], preparando: ["entregado", "Entregado ✓", ""] }[p.estado];
+  return `<div class="card ${p.estado}">
+    <div class="top"><span class="mesa">${/^\d+$/.test(p.mesa) ? "Mesa " + p.mesa : esc(p.mesa)}</span><span class="meta">#${p.id} · ${hora}<br>hace ${min} min</span></div>
+    ${p.nombre ? `<div class="quien">${esc(p.nombre)}</div>` : ""}
+    <ul>${items.map(i => `<li><b>${i.cant}×</b><span>${esc(i.nombre)}</span></li>`).join("")}</ul>
+    ${p.nota ? `<div class="nota">📝 ${esc(p.nota)}</div>` : ""}
+    <div class="pie"><span class="total">${clp(p.total)}</span>${sig ? `<button class="accion ${sig[2]}" onclick="mover(${p.id},'${sig[0]}')">${sig[1]}</button>` : ""}</div>
+  </div>`;
+}
+
+async function mover(id, e){
+  const p = pedidos.find(x => x.id == id); if (p) p.estado = e; pintar();
+  await Api.estado(PIN, id, e).catch(() => {}); cargar();
+}
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+
+if (DEMO || PIN) document.getElementById("pin").value = PIN;
+if (DEMO) entrar();
+</script>
+</body>
+</html>

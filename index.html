@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Kóffit · Carta</title>
+<meta name="theme-color" content="#2E3B1B">
+<link rel="icon" href="logo-verde.png">
+<link href="https://fonts.googleapis.com/css2?family=Shirkhand&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--verde:#2E3B1B;--verde2:#3B4D24;--salvia:#7F955C;--khaki:#BDBE87;--crema:#F6F1E7;--blanco:#FFFDF8;--cafe:#6E3720;--texto:#2A2A22;--suave:#6B6B5C}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{font-family:Nunito,system-ui,sans-serif;background:var(--crema);color:var(--texto);padding-bottom:110px}
+header{background:var(--verde);color:var(--crema);padding:28px 20px 22px;text-align:center;position:relative;overflow:hidden}
+header::before,header::after{content:"";position:absolute;border-radius:50% 0;background:rgba(255,255,255,.04)}
+header::before{width:260px;height:260px;left:-90px;top:-60px;transform:rotate(25deg)}
+header::after{width:220px;height:220px;right:-70px;bottom:-110px;transform:rotate(-30deg)}
+header img{width:min(220px,60vw);position:relative}
+.mesa-tag{display:inline-block;margin-top:14px;background:rgba(246,241,231,.14);border:1px solid rgba(246,241,231,.3);padding:6px 14px;border-radius:99px;font-weight:700;font-size:14px;position:relative}
+nav{position:sticky;top:0;z-index:5;background:var(--crema);display:flex;gap:8px;overflow-x:auto;padding:12px 16px;scrollbar-width:none;border-bottom:1px solid #e4ddcc}
+nav::-webkit-scrollbar{display:none}
+nav button{flex:none;border:0;background:var(--blanco);color:var(--verde);font:700 14px Nunito;padding:9px 15px;border-radius:99px;box-shadow:0 1px 2px rgba(0,0,0,.06)}
+nav button.on{background:var(--verde);color:var(--crema)}
+main{max-width:640px;margin:0 auto;padding:6px 16px}
+section{padding-top:22px;scroll-margin-top:64px}
+h2{font-family:Shirkhand,serif;font-weight:400;color:var(--verde);font-size:26px;margin:0 4px 12px}
+.item{background:var(--blanco);border-radius:16px;padding:14px 14px 14px 16px;margin-bottom:10px;display:flex;align-items:center;gap:12px;box-shadow:0 1px 3px rgba(46,59,27,.07)}
+.item .info{flex:1;min-width:0}
+.item h3{font-size:16px;font-weight:800;line-height:1.25}
+.item p{font-size:13px;color:var(--suave);margin-top:3px;line-height:1.35}
+.item .precio{font-weight:800;color:var(--cafe);margin-top:5px;font-size:15px}
+.ctrl{display:flex;align-items:center;gap:8px}
+.ctrl button{width:36px;height:36px;border-radius:50%;border:0;font:800 20px Nunito;display:grid;place-items:center}
+.btn-add{background:var(--salvia);color:#fff}
+.btn-menos{background:#ECE6D6;color:var(--verde)}
+.ctrl .n{min-width:18px;text-align:center;font-weight:800}
+.barra{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));max-width:616px;margin:0 auto;background:var(--verde);color:var(--crema);border:0;border-radius:18px;padding:16px 20px;font:800 16px Nunito;display:flex;justify-content:space-between;align-items:center;box-shadow:0 8px 24px rgba(46,59,27,.35);transform:translateY(150%);transition:transform .25s}
+.barra.ver{transform:none}
+.barra .cnt{background:var(--khaki);color:var(--verde);border-radius:99px;padding:2px 10px;margin-right:8px}
+.velo{position:fixed;inset:0;background:rgba(20,25,12,.5);z-index:10;display:none}
+.hoja{position:fixed;left:0;right:0;bottom:0;z-index:11;background:var(--crema);border-radius:22px 22px 0 0;max-height:88vh;overflow:auto;padding:20px 18px calc(20px + env(safe-area-inset-bottom));max-width:640px;margin:0 auto;transform:translateY(100%);transition:transform .28s}
+.abierta .velo{display:block}.abierta .hoja{transform:none}
+.hoja h2{margin:0 0 14px}
+.linea{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-bottom:1px dashed #d8d0bc}
+.linea .nom{flex:1;font-weight:700}
+.linea .sub{font-weight:800;color:var(--cafe);min-width:70px;text-align:right}
+.total{display:flex;justify-content:space-between;font-size:20px;font-weight:800;margin:16px 0;color:var(--verde)}
+label{display:block;font-weight:700;font-size:13px;color:var(--suave);margin:12px 0 6px}
+input,textarea,select{width:100%;border:1.5px solid #d8d0bc;background:var(--blanco);border-radius:12px;padding:12px;font:600 15px Nunito;color:var(--texto)}
+textarea{resize:none;height:70px}
+.enviar{width:100%;margin-top:18px;background:var(--verde);color:var(--crema);border:0;border-radius:14px;padding:16px;font:800 17px Nunito}
+.enviar:disabled{opacity:.6}
+.aviso{font-size:13px;color:var(--suave);text-align:center;margin-top:10px}
+.ok{text-align:center;padding:20px 6px}
+.ok .check{width:74px;height:74px;border-radius:50%;background:var(--salvia);color:#fff;font-size:40px;display:grid;place-items:center;margin:0 auto 14px}
+.ok h2{margin-bottom:6px}
+.ok p{color:var(--suave);line-height:1.5}
+.demo{background:#FFE9B0;color:#6b5000;text-align:center;font-size:12px;padding:6px;font-weight:700}
+footer{text-align:center;color:var(--suave);font-size:12px;padding:30px 0 10px}
+</style>
+</head>
+<body>
+<div id="demo" class="demo" hidden>MODO DEMO: los pedidos se guardan solo en este navegador</div>
+<header>
+  <img src="logo-crema.png" alt="Kóffit · Nutrición y alimentación">
+  <div><span class="mesa-tag" id="mesaTag"></span></div>
+</header>
+<nav id="nav"></nav>
+<main id="carta"></main>
+<footer>Kóffit · Centro Deportivo Impulso</footer>
+
+<button class="barra" id="barra" onclick="abrir()"><span><span class="cnt" id="cnt">0</span>Ver mi pedido</span><span id="tot">$0</span></button>
+
+<div id="modal">
+  <div class="velo" onclick="cerrar()"></div>
+  <div class="hoja" id="hoja"></div>
+</div>
+
+<script src="config.js"></script>
+<script>
+const qs = new URLSearchParams(location.search);
+let mesa = qs.get("mesa") || "";
+const carrito = {}; // id -> cantidad
+const todos = {}; CARTA.forEach(c => c.items.forEach(i => todos[i.id] = i));
+if (DEMO) document.getElementById("demo").hidden = false;
+
+function pintarMesa(){ document.getElementById("mesaTag").textContent = mesa ? `Mesa ${mesa}` : "Pide desde tu mesa"; }
+
+function render(){
+  const nav = document.getElementById("nav"), main = document.getElementById("carta");
+  nav.innerHTML = ""; main.innerHTML = "";
+  CARTA.forEach((c, k) => {
+    const items = c.items.filter(i => i.disponible !== false);
+    if (!items.length) return;
+    const b = document.createElement("button"); b.textContent = `${c.icono} ${c.cat}`; b.dataset.k = k;
+    b.onclick = () => document.getElementById("cat" + k).scrollIntoView({ behavior: "smooth" });
+    nav.appendChild(b);
+    const s = document.createElement("section"); s.id = "cat" + k;
+    s.innerHTML = `<h2>${c.cat}</h2>` + items.map(i => `
+      <div class="item">
+        <div class="info"><h3>${i.nombre}</h3>${i.desc ? `<p>${i.desc}</p>` : ""}<div class="precio">${clp(i.precio)}</div></div>
+        <div class="ctrl" id="ctrl-${i.id}"></div>
+      </div>`).join("");
+    main.appendChild(s);
+  });
+  Object.keys(todos).forEach(pintarCtrl);
+  espiarScroll();
+}
+
+function pintarCtrl(id){
+  const el = document.getElementById("ctrl-" + id); if (!el) return;
+  const n = carrito[id] || 0;
+  el.innerHTML = n
+    ? `<button class="btn-menos" onclick="cambiar('${id}',-1)">−</button><span class="n">${n}</span><button class="btn-add" onclick="cambiar('${id}',1)">+</button>`
+    : `<button class="btn-add" onclick="cambiar('${id}',1)" aria-label="Agregar">+</button>`;
+}
+
+function cambiar(id, d){
+  carrito[id] = Math.max(0, (carrito[id] || 0) + d);
+  if (!carrito[id]) delete carrito[id];
+  pintarCtrl(id); barra();
+  if (document.getElementById("modal").classList.contains("abierta")) hojaPedido();
+}
+
+const totales = () => Object.entries(carrito).reduce((a, [id, n]) => ({ n: a.n + n, t: a.t + n * todos[id].precio }), { n: 0, t: 0 });
+
+function barra(){
+  const { n, t } = totales();
+  document.getElementById("cnt").textContent = n;
+  document.getElementById("tot").textContent = clp(t);
+  document.getElementById("barra").classList.toggle("ver", n > 0);
+}
+
+function abrir(){ hojaPedido(); document.getElementById("modal").classList.add("abierta"); }
+function cerrar(){ document.getElementById("modal").classList.remove("abierta"); }
+
+function hojaPedido(){
+  const { n, t } = totales();
+  if (!n) { cerrar(); return; }
+  const opcMesas = Array.from({ length: NUM_MESAS }, (_, i) => `<option ${mesa == i + 1 ? "selected" : ""}>${i + 1}</option>`).join("");
+  document.getElementById("hoja").innerHTML = `
+    <h2>Tu pedido</h2>
+    ${Object.entries(carrito).map(([id, q]) => `
+      <div class="linea"><span class="nom">${todos[id].nombre}</span>
+        <div class="ctrl"><button class="btn-menos" onclick="cambiar('${id}',-1)">−</button><span class="n">${q}</span><button class="btn-add" onclick="cambiar('${id}',1)">+</button></div>
+        <span class="sub">${clp(q * todos[id].precio)}</span></div>`).join("")}
+    <div class="total"><span>Total</span><span>${clp(t)}</span></div>
+    ${qs.get("mesa") ? "" : `<label>¿En qué mesa estás?</label><select id="selMesa"><option value="">Elegir mesa</option>${opcMesas}<option value="Para llevar">Para llevar</option></select>`}
+    <label>Tu nombre (opcional)</label><input id="nombre" maxlength="40" placeholder="Para llamarte cuando esté listo">
+    <label>Comentario (opcional)</label><textarea id="nota" maxlength="200" placeholder="Ej: sin aceitunas, leche vegetal…"></textarea>
+    <button class="enviar" id="btnEnviar" onclick="enviar()">Enviar pedido · ${clp(t)}</button>
+    <p class="aviso">El pago se realiza en caja.</p>`;
+}
+
+async function enviar(){
+  const sel = document.getElementById("selMesa");
+  if (sel) { if (!sel.value) { sel.focus(); sel.style.borderColor = "#c0392b"; return; } mesa = sel.value; }
+  const btn = document.getElementById("btnEnviar"); btn.disabled = true; btn.textContent = "Enviando…";
+  const { t } = totales();
+  const pedido = {
+    mesa, nombre: document.getElementById("nombre").value.trim(), nota: document.getElementById("nota").value.trim(),
+    items: Object.entries(carrito).map(([id, q]) => ({ nombre: todos[id].nombre, cant: q, precio: todos[id].precio })), total: t,
+  };
+  try {
+    const r = await Api.enviarPedido(pedido);
+    if (!r.ok) throw new Error(r.error || "Error");
+    Object.keys(carrito).forEach(k => delete carrito[k]); render(); barra(); pintarMesa();
+    document.getElementById("hoja").innerHTML = `<div class="ok"><div class="check">✓</div><h2>¡Pedido enviado!</h2>
+      <p>Pedido <b>#${r.id}</b> · ${/^\d+$/.test(mesa) ? "Mesa " + mesa : mesa}<br>Ya lo estamos preparando. Pagas en caja.</p>
+      <button class="enviar" onclick="cerrar()">Seguir mirando la carta</button></div>`;
+  } catch (e) {
+    btn.disabled = false; btn.textContent = "Reintentar envío";
+    alert("No se pudo enviar el pedido. Revisa tu conexión e intenta de nuevo.");
+  }
+}
+
+function espiarScroll(){
+  const btns = [...document.querySelectorAll("nav button")];
+  const obs = new IntersectionObserver(es => es.forEach(e => {
+    if (e.isIntersecting) { btns.forEach(b => b.classList.toggle("on", "cat" + b.dataset.k === e.target.id));
+      const on = btns.find(b => b.classList.contains("on")); const nav = document.getElementById("nav"); on && nav.scrollTo({ left: on.offsetLeft - nav.clientWidth / 2 + on.offsetWidth / 2, behavior: "smooth" }); }
+  }), { rootMargin: "-40% 0px -55% 0px" });
+  document.querySelectorAll("section").forEach(s => obs.observe(s));
+}
+
+pintarMesa(); render(); barra();
+</script>
+</body>
+</html>

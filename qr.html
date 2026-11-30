@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kóffit · QR de mesas</title>
+<link href="https://fonts.googleapis.com/css2?family=Shirkhand&family=Nunito:wght@700;800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Nunito,sans-serif;background:#eee;color:#2E3B1B}
+.barra{padding:14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:#fff}
+.barra input{width:70px;padding:8px;border:1.5px solid #ccc;border-radius:8px;font:700 15px Nunito}
+.barra button{border:0;background:#2E3B1B;color:#F6F1E7;padding:10px 16px;border-radius:10px;font:800 15px Nunito}
+.barra small{color:#666;width:100%}
+#hojas{display:grid;grid-template-columns:repeat(2,9cm);gap:.6cm;justify-content:center;padding:20px}
+.tarjeta{width:9cm;height:13cm;background:#2E3B1B;color:#F6F1E7;border-radius:.5cm;padding:.7cm .6cm;display:flex;flex-direction:column;align-items:center;justify-content:space-between;break-inside:avoid;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.tarjeta img.logo{width:5.2cm}
+.qr{background:#F6F1E7;padding:.3cm;border-radius:.3cm}
+.qr svg{display:block;width:4.6cm;height:4.6cm}
+.txt{text-align:center;font-weight:800;font-size:13pt;line-height:1.25}
+.mesa{font:400 22pt Shirkhand;color:#BDBE87}
+@media print{.barra{display:none}body{background:#fff}#hojas{padding:0;gap:.4cm}@page{size:A4;margin:1cm}}
+</style>
+</head>
+<body>
+<div class="barra">
+  Mesas: <input id="n" type="number" min="1" max="60">
+  <button onclick="generar()">Generar</button>
+  <button onclick="print()">Imprimir / PDF</button>
+  <small id="url"></small>
+</div>
+<div id="hojas"></div>
+<script src="qrcode.js"></script>
+<script src="config.js"></script>
+<script>
+const base = location.href.replace(/qr\.html.*$/, "");
+document.getElementById("n").value = NUM_MESAS;
+function svgQR(txt){
+  const q = qrcode(0, "M"); q.addData(txt); q.make();
+  const n = q.getModuleCount(); let d = "";
+  for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (q.isDark(r, c)) d += `M${c} ${r}h1v1h-1z`;
+  return `<svg viewBox="0 0 ${n} ${n}" shape-rendering="crispEdges"><path d="${d}" fill="#2E3B1B"/></svg>`;
+}
+function generar(){
+  const n = +document.getElementById("n").value || NUM_MESAS, h = document.getElementById("hojas");
+  document.getElementById("url").textContent = "Cada QR abre: " + base + "?mesa=N";
+  h.innerHTML = "";
+  for (let i = 1; i <= n; i++) {
+    const t = document.createElement("div"); t.className = "tarjeta";
+    t.innerHTML = `<img class="logo" src="logo-crema.png"><div class="qr" id="q${i}"></div>
+      <div class="txt">Escanea, revisa la carta<br>y pide desde tu mesa</div><div class="mesa">Mesa ${i}</div>`;
+    h.appendChild(t);
+    document.getElementById("q" + i).innerHTML = svgQR(base + "?mesa=" + i);
+  }
+}
+generar();
+</script>
+</body>
+</html>
