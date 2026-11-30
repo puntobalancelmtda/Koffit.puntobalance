@@ -4,12 +4,13 @@
 const API_URL = "https://script.google.com/macros/s/AKfycbwRU8wBUSZCfbpYodiEhzkcZUxTaQrvyTX6howtD_cOU8MLPe5KWVOX-6R96XTKivF1/exec";
 
 // 2) Número de mesas (para el generador de QR)
-const NUM_MESAS = 10;
+const NUM_MESAS = 3;
 
 // 3) Carta INICIAL. Después la dueña la edita desde el panel (pestaña "Carta") y se guarda en su planilla;
 //    desde ese momento esta lista solo se usa como respaldo.
 //    disponible:false oculta un producto sin borrarlo.
 //    Texto entre **dobles asteriscos** se destaca en color café; entre ++dobles más++ en verde.
+//    Colores por grupo de alimento: {prote:texto} {carbo:texto} {lacteo:texto} {fruta:texto} {verdura:texto} {azucar:texto} {lipido:texto}
 //    opciones: lista de elecciones que el cliente debe hacer (ej. fruta y verdura). elegir: N para escoger varias.
 const CARTA = [
   { cat: "Café", icono: "☕", items: [
@@ -21,7 +22,7 @@ const CARTA = [
     { id: "c6", nombre: "Té", precio: 2000 },
     { id: "c7", nombre: "Café helado", precio: 4990 },
   ]},
-  { cat: "Jugos naturales", icono: "🍊", desc: "**1 porción de fruta (75 g) + 1 porción de verdura (75 g)**", items: [
+  { cat: "Jugos naturales", icono: "🍊", desc: "{fruta:1 porción de fruta (75 g)} + {verdura:1 porción de verdura (75 g)}", items: [
     { id: "j1", nombre: "Jugo natural", precio: 5000, desc: "Elige tu fruta y tu verdura",
       opciones: [
         { titulo: "Fruta (75 g)", valores: ["Maracuyá", "Frutos rojos", "Manzana", "Naranja"] },
@@ -31,22 +32,28 @@ const CARTA = [
     { id: "j3", nombre: "Jugo antiinflamatorio verde", precio: 5500 },
     { id: "j7", nombre: "Limonada menta jengibre", precio: 4800 },
   ]},
-  { cat: "Batidos proteicos", icono: "🥤", desc: "**1 porción de lácteo, agua o agua con gas + 1 porción de proteína**", items: [
+  { cat: "Batidos proteicos", icono: "🥤", desc: "{lacteo:1 porción de lácteo}, agua o agua con gas + {prote:1 porción de proteína}", items: [
     { id: "j4", nombre: "Batido plátano", precio: 5000, opciones: [{ titulo: "Base", valores: ["Lácteo", "Agua", "Agua con gas"] }] },
     { id: "j5", nombre: "Batido plátano maracuyá", precio: 5500, opciones: [{ titulo: "Base", valores: ["Lácteo", "Agua", "Agua con gas"] }] },
     { id: "j6", nombre: "Batido frutos rojos", precio: 5990, opciones: [{ titulo: "Base", valores: ["Lácteo", "Agua", "Agua con gas"] }] },
   ]},
-  { cat: "Almuerzos", icono: "🥗", desc: "**Plato hipocalórico:** proteína + carbohidrato + vegetales, **incluye jugo del día (150 ml)**", items: [
-    { id: "a1", nombre: "Plato hipocalórico", precio: 6990, desc: "3 verduras + 1 proteína (50 g) + 1 carbohidrato (150 g) + jugo del día 150 ml",
+  { cat: "Almuerzos", icono: "🥗", desc: "{prote:Proteína} + {carbo:carbohidrato} + {verdura:vegetales}. **Todos incluyen jugo del día (150 ml)**", items: [
+    { id: "a1", nombre: "Plato hipocalórico", precio: 6990, desc: "{verdura:3 verduras} + {prote:1 proteína (50 g)} + {carbo:1 carbohidrato (150 g)} + jugo del día 150 ml",
       opciones: [
         { titulo: "Verduras (elige 3)", elegir: 3, valores: ["Espinaca", "Rúcula", "Lechuga", "Zanahoria", "Pimentón", "Tomate", "Cebolla caramelizada", "Champiñones", "Zapallo italiano salteado", "Pepino"] },
         { titulo: "Proteína (50 g)", valores: ["Pollo", "Huevo", "Carne roja", "Atún", "Proteína vegetal"] },
         { titulo: "Carbohidrato (150 g)", valores: ["Choclo", "Papa", "Habas", "Cuscús", "Quinoa", "Fideos de arroz", "Fideos integrales"] },
       ] },
-    { id: "a2", nombre: "Plato + Prote", precio: 10990, etiqueta: "Alto en proteína", desc: "3 verduras + **3 porciones de proteína (150 g)** + 1 carbohidrato (150 g) + jugo del día 150 ml",
+    { id: "a2", nombre: "Plato + Prote", precio: 10990, etiqueta: "Alto en proteína", desc: "{verdura:3 verduras} + {prote:3 porciones de proteína (150 g)} + {carbo:1 carbohidrato (150 g)} + jugo del día 150 ml",
       opciones: [
         { titulo: "Verduras (elige 3)", elegir: 3, valores: ["Espinaca", "Rúcula", "Lechuga", "Zanahoria", "Pimentón", "Tomate", "Cebolla caramelizada", "Champiñones", "Zapallo italiano salteado", "Pepino"] },
         { titulo: "Proteína (150 g)", valores: ["Pollo", "Huevo", "Carne roja", "Atún", "Proteína vegetal"] },
+        { titulo: "Carbohidrato (150 g)", valores: ["Choclo", "Papa", "Habas", "Cuscús", "Quinoa", "Fideos de arroz", "Fideos integrales"] },
+      ] },
+    { id: "a3", nombre: "El Marino", precio: 13000, desc: "{verdura:3 verduras} + {prote:2 porciones de proteína marina (100 g)} + {carbo:1 carbohidrato (150 g)} + jugo del día 150 ml",
+      opciones: [
+        { titulo: "Verduras (elige 3)", elegir: 3, valores: ["Espinaca", "Rúcula", "Lechuga", "Zanahoria", "Pimentón", "Tomate", "Cebolla caramelizada", "Champiñones", "Zapallo italiano salteado", "Pepino"] },
+        { titulo: "Proteína marina (100 g)", valores: ["Pescado del día", "Atún", "Mariscos surtidos"] },
         { titulo: "Carbohidrato (150 g)", valores: ["Choclo", "Papa", "Habas", "Cuscús", "Quinoa", "Fideos de arroz", "Fideos integrales"] },
       ] },
   ]},
@@ -75,6 +82,31 @@ const CARTA = [
     { id: "b6", nombre: "Powerade", precio: 1500 },
   ]},
 ];
+
+// Colores por grupo de alimento (los pidió la dueña)
+const GRUPOS = {
+  prote:   { color: "#D9731A", nombre: "Proteínas" },
+  carbo:   { color: "#7B3FA0", nombre: "Carbohidratos" },
+  lacteo:  { color: "#1E1E1E", nombre: "Lácteos" },
+  fruta:   { color: "#D6457F", nombre: "Frutas" },
+  verdura: { color: "#3C8A35", nombre: "Verduras" },
+  azucar:  { color: "#D0342C", nombre: "Azúcar" },
+  lipido:  { color: "#1597AE", nombre: "Lípidos" },
+};
+const escHTML = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+// Convierte las marcas de color en HTML
+function formatear(s){
+  return escHTML(s)
+    .replace(/\{(prote|carbo|lacteo|fruta|verdura|azucar|lipido):([^}]+)\}/g, (_, g, t) => `<span class="gr" style="color:${GRUPOS[g].color}">${t}</span>`)
+    .replace(/\*\*(.+?)\*\*/g, '<span class="hl">$1</span>')
+    .replace(/\+\+(.+?)\+\+/g, '<span class="hl2">$1</span>');
+}
+// Color automático para títulos de opciones (Proteína, Verduras, Fruta, Carbohidrato…)
+function grupoDeTitulo(t){
+  t = t.toLowerCase();
+  if (/prote/.test(t)) return "prote"; if (/carbo/.test(t)) return "carbo"; if (/verdura|vegetal/.test(t)) return "verdura";
+  if (/fruta/.test(t)) return "fruta"; if (/l[aá]cteo/.test(t)) return "lacteo"; return null;
+}
 
 // ===================== API compartida (no tocar) =====================
 const DEMO = !API_URL;

@@ -26,6 +26,10 @@ section{padding-top:22px;scroll-margin-top:64px}
 h2{font-family:Shrikhand,serif;font-weight:400;color:var(--verde);font-size:26px;margin:0 4px 12px}
 .foto{width:76px;height:76px;border-radius:12px;object-fit:cover;flex:none;background:#ECE6D6}
 .foto-grande{width:100%;max-height:220px;object-fit:cover;border-radius:16px;margin-bottom:14px}
+.leyenda{display:flex;flex-wrap:wrap;gap:6px 12px;justify-content:center;padding:10px 16px 0;font-size:12px;font-weight:800}
+.leyenda span{display:inline-flex;align-items:center;gap:5px}
+.leyenda i{width:10px;height:10px;border-radius:50%;display:inline-block}
+.gr{font-weight:800}
 .cat-desc{margin:-4px 4px 14px;font-size:15px;color:var(--suave);line-height:1.4}
 .hl{color:var(--cafe);font-weight:800}.hl2{color:var(--salvia);font-weight:800}
 .badge{display:inline-block;background:var(--khaki);color:var(--verde);font-size:11px;font-weight:800;padding:2px 8px;border-radius:99px;margin-left:6px;vertical-align:2px}
@@ -77,6 +81,7 @@ footer{text-align:center;color:var(--suave);font-size:12px;padding:30px 0 10px;l
   <div><span class="mesa-tag" id="mesaTag"></span></div>
 </header>
 <nav id="nav"></nav>
+<div class="leyenda" id="leyenda"></div>
 <main id="carta"></main>
 <footer>Kóffit · Centro Deportivo Impulso<br><a class="btn-panel" href="panel.html">🔒 Abrir panel</a></footer>
 
@@ -98,7 +103,7 @@ function indexar(){ Object.keys(todos).forEach(k => delete todos[k]); MENU.forEa
 indexar();
 if (DEMO) document.getElementById("demo").hidden = false;
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-const fmt = s => esc(s).replace(/\*\*(.+?)\*\*/g, '<span class="hl">$1</span>').replace(/\+\+(.+?)\+\+/g, '<span class="hl2">$1</span>');
+const fmt = formatear;
 
 function pintarMesa(){ document.getElementById("mesaTag").textContent = mesa ? `Mesa ${mesa}` : "Pide desde tu mesa"; }
 
@@ -148,7 +153,7 @@ function elegir(id){
   const it = todos[id]; eleccion = it.opciones.map(() => []);
   opcId = id; const h = document.getElementById("hoja"); h.dataset.modo = "opciones";
   h.innerHTML = `${it.foto ? `<img class="foto-grande" src="${esc(it.foto)}" alt="">` : ""}<h2>${esc(it.nombre)}</h2><p style="color:var(--suave)">${it.desc ? fmt(it.desc) + " · " : ""}<b style="color:var(--cafe)">${clp(it.precio)}</b></p>
-    ${it.opciones.map((o, k) => `<div class="opc"><h4>${esc(o.titulo)}</h4><div class="chips" id="op${k}">${o.valores.map((v, j) =>
+    ${it.opciones.map((o, k) => `<div class="opc"><h4 style="color:${(GRUPOS[grupoDeTitulo(o.titulo)] || {}).color || "var(--verde)"}">${esc(o.titulo)}</h4><div class="chips" id="op${k}">${o.valores.map((v, j) =>
       `<button onclick="marcar(${k},${j})">${esc(v)}</button>`).join("")}</div></div>`).join("")}
     <button class="enviar" id="btnOpc" disabled onclick="agregarConOpc('${id}')">Falta: ${esc(it.opciones[0].titulo)}</button>`;
   document.getElementById("modal").classList.add("abierta");
@@ -232,6 +237,7 @@ function espiarScroll(){
   document.querySelectorAll("section").forEach(s => obs.observe(s));
 }
 
+document.getElementById("leyenda").innerHTML = Object.values(GRUPOS).map(g => `<span style="color:${g.color}"><i style="background:${g.color}"></i>${g.nombre}</span>`).join("");
 pintarMesa(); render(); barra();
 // Trae la carta actualizada (la que edita la dueña en el panel)
 Api.carta().then(c => {

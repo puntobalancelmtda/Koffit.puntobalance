@@ -6,6 +6,10 @@
 <title>Kóffit · Panel</title>
 <meta name="theme-color" content="#2E3B1B">
 <link rel="icon" href="logo-verde.png">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icono-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Kóffit Panel">
 <link href="https://fonts.googleapis.com/css2?family=Shrikhand&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
 <style>
 :root{--verde:#2E3B1B;--verde2:#3B4D24;--salvia:#7F955C;--khaki:#BDBE87;--crema:#F6F1E7;--blanco:#FFFDF8;--cafe:#6E3720;--suave:#6B6B5C;--rojo:#A33A2A}
@@ -17,6 +21,7 @@ header img{height:40px}
 .vistas button{border:0;background:transparent;color:var(--crema);font:800 15px Nunito;padding:8px 14px;border-radius:99px;opacity:.75}
 .vistas button.on{background:rgba(246,241,231,.16);opacity:1}
 .estado{font-size:12px;font-weight:700;opacity:.85}
+.btn-noti{border:0;background:var(--khaki);color:var(--verde);font:800 13px Nunito;padding:7px 12px;border-radius:99px}
 .carta-link{color:var(--khaki);font-size:13px;font-weight:700;text-decoration:none}
 .tabs{display:flex;gap:8px;padding:14px 16px 4px;overflow-x:auto}
 .tabs button{border:0;background:var(--blanco);color:var(--verde);font:800 14px Nunito;padding:9px 16px;border-radius:99px;white-space:nowrap}
@@ -119,6 +124,7 @@ td input{width:90px;border:1.5px solid #d8d0bc;border-radius:8px;padding:6px 8px
   <header>
     <img src="logo-crema.png" alt="Kóffit">
     <div class="vistas"><button id="vPed" class="on" onclick="vista('pedidos')">Pedidos</button><button id="vRep" onclick="vista('reportes')">Reportes</button><button id="vCar" onclick="vista('carta')">Carta</button></div>
+    <button class="btn-noti" id="btnNoti" hidden onclick="activarNoti()">🔔 Activar notificaciones</button>
     <span class="estado" id="est">Conectando…</span>
     <a class="carta-link" href="./">Ver carta</a>
   </header>
@@ -151,6 +157,32 @@ async function entrar(){
   PIN = p; localStorage.setItem("koffit_pin", p);
   document.getElementById("login").hidden = true; document.getElementById("app").hidden = false;
   procesar(r.pedidos); est("● En línea"); setInterval(cargar, 5000);
+  activarNoti(true);
+}
+
+/* ---------- Notificaciones ---------- */
+let swReg = null;
+if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").then(r => swReg = r).catch(() => {});
+function estadoNoti(){
+  const b = document.getElementById("btnNoti");
+  b.hidden = !("Notification" in window) || Notification.permission === "granted";
+  if (("Notification" in window) && Notification.permission === "denied") { b.hidden = false; b.textContent = "🔕 Notificaciones bloqueadas"; }
+}
+async function activarNoti(silencioso){
+  if (!("Notification" in window)) { if (!silencioso) alert("Para recibir notificaciones en iPhone, primero agrega el panel a la pantalla de inicio (Compartir → Agregar a inicio) y ábrelo desde ahí."); estadoNoti(); return; }
+  if (Notification.permission === "default") { try { await Notification.requestPermission(); } catch {} }
+  else if (Notification.permission === "denied" && !silencioso) alert("Las notificaciones están bloqueadas. Actívalas en la configuración del navegador para este sitio.");
+  estadoNoti();
+  if (!silencioso && Notification.permission === "granted") notificar({ id: 0, mesa: "", items: [] }, "🔔 Notificaciones activadas", "Te avisaremos cada vez que llegue un pedido.");
+}
+async function notificar(p, titulo, cuerpo){
+  if (!("Notification" in window) || Notification.permission !== "granted") return;
+  const items = (typeof p.items === "string" ? JSON.parse(p.items) : p.items) || [];
+  titulo = titulo || `Nuevo pedido · ${/^\d+$/.test(p.mesa) ? "Mesa " + p.mesa : p.mesa}`;
+  cuerpo = cuerpo || items.map(i => `${i.cant}× ${i.nombre}${i.detalle ? " (" + i.detalle + ")" : ""}`).join("\n") + `\nTotal ${clp(p.total)}`;
+  const op = { body: cuerpo, icon: "icono-192.png", badge: "icono-192.png", tag: "pedido-" + p.id, vibrate: [200, 100, 200], requireInteraction: true };
+  try { const reg = swReg || await navigator.serviceWorker?.ready; if (reg) return reg.showNotification(titulo, op); } catch {}
+  try { new Notification(titulo, op); } catch {}
 }
 function vista(v){
   if (v !== "carta" && sucio && !confirm("Tienes cambios sin guardar en la carta. ¿Salir igual?")) return;
@@ -175,7 +207,8 @@ const est = t => document.getElementById("est").textContent = t;
 function procesar(lista){
   const hoy = new Date().toDateString();
   pedidos = lista.filter(p => new Date(p.fecha).toDateString() === hoy).sort((a, b) => b.id - a.id);
-  if (vistos && pedidos.some(p => !vistos.has(p.id) && p.estado === "nuevo")) sonar();
+  const nuevos = vistos ? pedidos.filter(p => !vistos.has(p.id) && p.estado === "nuevo") : [];
+  if (nuevos.length) { sonar(); nuevos.forEach(p => notificar(p)); }
   vistos = new Set(pedidos.map(p => p.id)); pintar();
 }
 function sonar(){
@@ -371,7 +404,7 @@ function pintarEditor(){
   document.getElementById("editor").innerHTML = `
   <div class="ed-barra"><button class="guardar" onclick="guardarCarta(this)">Guardar carta</button><span id="edEstado">${sucio ? "Cambios sin guardar" : "Todo guardado"}</span>
     <a href="./" target="_blank" class="link-planilla">Ver carta ↗</a></div>
-  <p class="ed-ayuda">Tip: escribe <b>**texto**</b> para destacarlo en café y <b>++texto++</b> para destacarlo en verde. En opciones, una línea por elección: <i>Fruta (75 g): Maracuyá, Manzana, Naranja</i>. Si el título dice <i>(elige 3)</i>, el cliente elige 3.</p>
+  <p class="ed-ayuda">Colores por grupo: ${Object.entries(GRUPOS).map(([k, g]) => `<b style="color:${g.color}">{${k}:texto}</b> ${g.nombre.toLowerCase()}`).join(" · ")}. Ej: <i>{prote:1 porción de proteína}</i>. También <b>**texto**</b> en café y <b>++texto++</b> en verde. En opciones, una línea por elección: <i>Fruta (75 g): Maracuyá, Manzana, Naranja</i>. Si el título dice <i>(elige 3)</i>, el cliente elige 3.</p>
   ${ed.map((c, k) => `
     <div class="bloque ed-cat" data-cat="${k}">
       <div class="ed-cab">
@@ -390,7 +423,7 @@ function pintarEditor(){
             <div class="ed-fila"><input class="nom" value="${q(i.nombre)}" placeholder="Nombre del producto" oninput="setv(${k},${j},'nombre',this.value)">
               <input class="pre" type="number" min="0" step="10" value="${i.precio || ""}" placeholder="Precio" oninput="setv(${k},${j},'precio',this.value)"></div>
             <textarea rows="2" placeholder="Descripción (opcional)" oninput="setv(${k},${j},'desc',this.value)">${q(i.desc)}</textarea>
-            <textarea rows="${Math.max(1, (i.opciones || []).length)}" placeholder="Opciones a elegir (opcional)" oninput="setv(${k},${j},'opciones',this.value)">${q(opcATexto(i.opciones))}</textarea>
+            <textarea rows="${(i.opciones || []).length ? (i.opciones || []).length * 2 : 1}" placeholder="Opciones a elegir (opcional)" oninput="setv(${k},${j},'opciones',this.value)">${q(opcATexto(i.opciones))}</textarea>
             <div class="ed-fila">
               <input class="eti" value="${q(i.etiqueta)}" placeholder="Etiqueta (ej. Nuevo)" oninput="setv(${k},${j},'etiqueta',this.value)">
               <label class="chk"><input type="checkbox" ${i.disponible === false ? "" : "checked"} onchange="setv(${k},${j},'disponible',this.checked);this.closest('.ed-item').classList.toggle('agotado',!this.checked)"> Disponible</label>
