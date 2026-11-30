@@ -3,18 +3,21 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Kóffit · Pedidos</title>
+<title>Kóffit · Panel</title>
 <meta name="theme-color" content="#2E3B1B">
 <link rel="icon" href="logo-verde.png">
-<link href="https://fonts.googleapis.com/css2?family=Shirkhand&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Shrikhand&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
 <style>
-:root{--verde:#2E3B1B;--salvia:#7F955C;--khaki:#BDBE87;--crema:#F6F1E7;--blanco:#FFFDF8;--cafe:#6E3720;--suave:#6B6B5C}
+:root{--verde:#2E3B1B;--verde2:#3B4D24;--salvia:#7F955C;--khaki:#BDBE87;--crema:#F6F1E7;--blanco:#FFFDF8;--cafe:#6E3720;--suave:#6B6B5C;--rojo:#A33A2A}
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:Nunito,system-ui,sans-serif;background:var(--crema);color:#2A2A22;min-height:100vh}
-header{background:var(--verde);color:var(--crema);padding:12px 18px;display:flex;align-items:center;gap:14px;position:sticky;top:0;z-index:3}
-header img{height:42px}
-header h1{font:400 20px Shirkhand;flex:1}
+header{background:var(--verde);color:var(--crema);padding:10px 16px;display:flex;align-items:center;gap:12px;position:sticky;top:0;z-index:3;flex-wrap:wrap}
+header img{height:40px}
+.vistas{display:flex;gap:6px;flex:1}
+.vistas button{border:0;background:transparent;color:var(--crema);font:800 15px Nunito;padding:8px 14px;border-radius:99px;opacity:.75}
+.vistas button.on{background:rgba(246,241,231,.16);opacity:1}
 .estado{font-size:12px;font-weight:700;opacity:.85}
+.carta-link{color:var(--khaki);font-size:13px;font-weight:700;text-decoration:none}
 .tabs{display:flex;gap:8px;padding:14px 16px 4px;overflow-x:auto}
 .tabs button{border:0;background:var(--blanco);color:var(--verde);font:800 14px Nunito;padding:9px 16px;border-radius:99px;white-space:nowrap}
 .tabs button.on{background:var(--verde);color:var(--crema)}
@@ -24,7 +27,7 @@ header h1{font:400 20px Shirkhand;flex:1}
 .card.nuevo{border-top-color:var(--cafe);animation:pulso 1.4s ease-in-out 3}
 @keyframes pulso{50%{box-shadow:0 0 0 6px rgba(110,55,32,.25)}}
 .top{display:flex;justify-content:space-between;align-items:baseline}
-.mesa{font:400 26px Shirkhand;color:var(--verde)}
+.mesa{font:400 26px Shrikhand,serif;color:var(--verde)}
 .meta{font-size:13px;color:var(--suave);font-weight:700;text-align:right}
 .quien{font-weight:700;margin-top:2px;color:var(--cafe)}
 ul{list-style:none;margin:12px 0;flex:1}
@@ -36,11 +39,68 @@ li b{min-width:28px;color:var(--cafe)}
 .accion{border:0;border-radius:12px;padding:12px 16px;font:800 15px Nunito;color:#fff;background:var(--verde)}
 .accion.prep{background:var(--cafe)}
 .vacio{grid-column:1/-1;text-align:center;color:var(--suave);padding:60px 10px;font-weight:700}
-#login{max-width:340px;margin:18vh auto 0;text-align:center;padding:20px}
+/* Reportes */
+#reportes{padding:14px 16px 60px;max-width:1100px;margin:0 auto}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin:14px 0}
+.kpi{background:var(--blanco);border-radius:16px;padding:16px}
+.kpi small{display:block;color:var(--suave);font-weight:700;font-size:13px}
+.kpi b{display:block;font-size:26px;margin-top:4px;color:var(--verde)}
+.kpi span{font-size:13px;font-weight:700;color:var(--suave)}
+.kpi.destacado{background:var(--verde);color:var(--crema)}
+.kpi.destacado small,.kpi.destacado span{color:var(--khaki)}.kpi.destacado b{color:var(--crema)}
+.bloque{background:var(--blanco);border-radius:16px;padding:18px;margin-top:14px}
+.bloque h3{font:400 22px Shrikhand,serif;color:var(--verde);margin-bottom:12px}
+.aviso{background:#FFF4D6;border-radius:12px;padding:10px 14px;font-weight:700;font-size:14px;margin-top:12px}
+.barras .fila{display:grid;grid-template-columns:70px 1fr 90px;gap:10px;align-items:center;font-size:14px;font-weight:700;padding:4px 0}
+.barras .bar{height:14px;border-radius:7px;background:var(--salvia);min-width:2px}
+.barras .v{text-align:right}
+.dos{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:14px}
+.tabla{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:14px;min-width:620px}
+th{text-align:left;color:var(--suave);font-size:12px;text-transform:uppercase;letter-spacing:.04em;padding:8px;border-bottom:2px solid #e0d8c4}
+td{padding:8px;border-bottom:1px solid #eee6d4;font-weight:700}
+td.n,th.n{text-align:right}
+td input{width:90px;border:1.5px solid #d8d0bc;border-radius:8px;padding:6px 8px;font:700 14px Nunito;text-align:right}
+.neg{color:var(--rojo)}.pos{color:var(--salvia)}
+.guardar{margin-top:14px;border:0;background:var(--verde);color:var(--crema);border-radius:12px;padding:12px 18px;font:800 15px Nunito}
+.link-planilla{display:inline-block;margin-left:12px;color:var(--cafe);font-weight:800}
+/* Editor */
+#editor{padding:14px 16px 80px;max-width:960px;margin:0 auto}
+.ed-barra{position:sticky;top:62px;z-index:2;background:var(--crema);display:flex;align-items:center;gap:14px;padding:8px 0;flex-wrap:wrap}
+.ed-barra .guardar{margin:0}
+#edEstado{font-weight:700;color:var(--suave);font-size:14px}
+.ed-ayuda{font-size:13px;color:var(--suave);margin:6px 0 4px;line-height:1.5}
+.ed-cab{display:flex;gap:8px;align-items:center}
+#editor .ed-cab .ico{width:60px;flex:none;text-align:center;font-size:22px}
+#editor .ed-cab .tit{flex:1;width:auto;min-width:0;font:400 22px Shrikhand,serif;color:var(--verde)}
+#editor input,#editor textarea{border:1.5px solid #e0d8c4;border-radius:10px;padding:9px 10px;font:600 15px Nunito;background:#fff;color:#2A2A22;width:100%}
+#editor textarea{resize:vertical}
+.ed-desc{margin-top:8px}
+.ed-item{display:flex;gap:12px;padding:14px 0;border-top:1px solid #eee6d4;margin-top:12px}
+.ed-item.agotado{opacity:.55}
+.ed-foto{width:110px;flex:none;display:flex;flex-direction:column;gap:6px;align-items:center;font-size:12px;color:var(--suave);font-weight:700}
+.ed-foto img{width:110px;height:110px;object-fit:cover;border-radius:12px}
+.ed-foto>span{width:110px;height:110px;border:2px dashed #d8d0bc;border-radius:12px;display:grid;place-items:center}
+.mini{border:0;background:#ECE6D6;color:var(--verde);font:800 12px Nunito;padding:6px 10px;border-radius:99px;cursor:pointer}
+.ed-campos{flex:1;display:flex;flex-direction:column;gap:8px;min-width:0}
+.ed-fila{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.ed-fila .nom{flex:1;min-width:160px;font-weight:800!important}
+.ed-fila .pre{width:120px!important}
+.ed-fila .eti{flex:1;min-width:140px}
+.chk{display:flex;gap:6px;align-items:center;font-weight:700;font-size:14px;white-space:nowrap}
+.chk input{width:auto!important}
+.ed-btns{display:flex;gap:4px;margin-left:auto}
+.ed-btns button{border:0;background:#ECE6D6;border-radius:8px;width:34px;height:34px;font-size:15px;cursor:pointer}
+.ed-add{margin-top:12px;border:1.5px dashed var(--salvia);background:transparent;color:var(--verde);font:800 14px Nunito;padding:10px 14px;border-radius:12px;cursor:pointer}
+.ed-add.grande{width:100%;margin-top:16px;padding:16px}
+@media(max-width:560px){.ed-item{flex-direction:column}.ed-foto{flex-direction:row;width:auto}.ed-foto img,.ed-foto>span{width:72px;height:72px}}
+/* Login */
+#login{max-width:340px;margin:16vh auto 0;text-align:center;padding:20px}
 #login img{width:180px;margin-bottom:20px}
 #login input{width:100%;border:1.5px solid #d8d0bc;border-radius:12px;padding:14px;font:700 18px Nunito;text-align:center;letter-spacing:4px}
 #login button{width:100%;margin-top:12px;border:0;background:var(--verde);color:var(--crema);border-radius:12px;padding:14px;font:800 16px Nunito}
-#err{color:#b03a2e;font-weight:700;margin-top:10px;min-height:20px}
+#login a{display:inline-block;margin-top:18px;color:var(--suave);font-weight:700;font-size:14px}
+#err{color:var(--rojo);font-weight:700;margin-top:10px;min-height:20px}
 .demo{background:#FFE9B0;color:#6b5000;text-align:center;font-size:12px;padding:6px;font-weight:700}
 </style>
 </head>
@@ -52,20 +112,37 @@ li b{min-width:28px;color:var(--cafe)}
   <input id="pin" type="password" inputmode="numeric" placeholder="PIN" onkeydown="event.key==='Enter'&&entrar()">
   <button onclick="entrar()">Entrar</button>
   <div id="err"></div>
+  <a href="./">← Volver a la carta</a>
 </div>
 
 <div id="app" hidden>
-  <header><img src="logo-crema.png" alt=""><h1>Pedidos</h1><span class="estado" id="est">Conectando…</span></header>
-  <div class="tabs" id="tabs"></div>
-  <div id="lista"></div>
+  <header>
+    <img src="logo-crema.png" alt="Kóffit">
+    <div class="vistas"><button id="vPed" class="on" onclick="vista('pedidos')">Pedidos</button><button id="vRep" onclick="vista('reportes')">Reportes</button><button id="vCar" onclick="vista('carta')">Carta</button></div>
+    <span class="estado" id="est">Conectando…</span>
+    <a class="carta-link" href="./">Ver carta</a>
+  </header>
+  <section id="vistaPedidos">
+    <div class="tabs" id="tabs"></div>
+    <div id="lista"></div>
+  </section>
+  <section id="editor" hidden></section>
+  <section id="reportes" hidden>
+    <div class="tabs" id="periodos" style="padding:0"></div>
+    <div id="rep"></div>
+  </section>
 </div>
 
 <script src="config.js"></script>
 <script>
-let PIN = localStorage.getItem("koffit_pin") || "", filtro = "nuevo", pedidos = [], vistos = null, audio;
+let PIN = localStorage.getItem("koffit_pin") || "", filtro = "nuevo", pedidos = [], vistos = null, audio, periodo = "hoy", repData = null;
 const ESTADOS = { nuevo: "Nuevos", preparando: "En preparación", entregado: "Entregados" };
+const PERIODOS = { hoy: "Hoy", semana: "Últimos 7 días", mes: "Este mes", anterior: "Mes anterior" };
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const pct = x => isFinite(x) ? Math.round(x * 100) + "%" : "—";
 if (DEMO) document.getElementById("demo").hidden = false;
 
+/* ---------- Acceso ---------- */
 async function entrar(){
   const p = DEMO ? "demo" : (document.getElementById("pin").value.trim() || PIN);
   try { audio = audio || new (window.AudioContext || window.webkitAudioContext)(); } catch {}
@@ -75,7 +152,20 @@ async function entrar(){
   document.getElementById("login").hidden = true; document.getElementById("app").hidden = false;
   procesar(r.pedidos); est("● En línea"); setInterval(cargar, 5000);
 }
+function vista(v){
+  if (v !== "carta" && sucio && !confirm("Tienes cambios sin guardar en la carta. ¿Salir igual?")) return;
+  if (v !== "carta") sucio = false;
+  document.getElementById("vistaPedidos").hidden = v !== "pedidos";
+  document.getElementById("reportes").hidden = v !== "reportes";
+  document.getElementById("editor").hidden = v !== "carta";
+  document.getElementById("vPed").classList.toggle("on", v === "pedidos");
+  document.getElementById("vRep").classList.toggle("on", v === "reportes");
+  document.getElementById("vCar").classList.toggle("on", v === "carta");
+  if (v === "reportes") cargarReporte();
+  if (v === "carta") abrirEditor();
+}
 
+/* ---------- Pedidos ---------- */
 async function cargar(){
   try { const r = await Api.listar(PIN); if (r.ok) { procesar(r.pedidos); est("● En línea · " + new Date().toLocaleTimeString("es-CL", { hour: "2-digit", minute: "2-digit" })); } }
   catch { est("○ Sin conexión, reintentando…"); }
@@ -85,36 +175,25 @@ const est = t => document.getElementById("est").textContent = t;
 function procesar(lista){
   const hoy = new Date().toDateString();
   pedidos = lista.filter(p => new Date(p.fecha).toDateString() === hoy).sort((a, b) => b.id - a.id);
-  const ids = new Set(pedidos.map(p => p.id));
   if (vistos && pedidos.some(p => !vistos.has(p.id) && p.estado === "nuevo")) sonar();
-  vistos = ids; pintar();
+  vistos = new Set(pedidos.map(p => p.id)); pintar();
 }
-
 function sonar(){
   if (!audio) return;
   [0, .18].forEach(t => { const o = audio.createOscillator(), g = audio.createGain(); o.frequency.value = 880; o.connect(g); g.connect(audio.destination);
     g.gain.setValueAtTime(.25, audio.currentTime + t); g.gain.exponentialRampToValueAtTime(.001, audio.currentTime + t + .15); o.start(audio.currentTime + t); o.stop(audio.currentTime + t + .16); });
   if (navigator.vibrate) navigator.vibrate([200, 100, 200]);
 }
-
 function pintar(){
   document.getElementById("tabs").innerHTML = Object.entries(ESTADOS).map(([k, v]) => {
     const n = pedidos.filter(p => p.estado === k).length;
     return `<button class="${k === filtro ? "on" : ""}" onclick="filtro='${k}';pintar()">${v}${n && k !== "entregado" ? `<span class="b">${n}</span>` : ""}</button>`;
   }).join("");
   const l = pedidos.filter(p => p.estado === filtro);
-  if (filtro === "entregado") l.unshift({ resumen: true });
-  document.getElementById("lista").innerHTML = !pedidos.filter(p => p.estado === filtro).length
+  document.getElementById("lista").innerHTML = !l.length
     ? `<div class="vacio">${filtro === "nuevo" ? "Sin pedidos nuevos por ahora ☕" : "Nada por aquí"}</div>`
-    : l.map(p => p.resumen ? resumen() : tarjeta(p)).join("");
+    : l.map(tarjeta).join("");
 }
-
-function resumen(){
-  const ent = pedidos.filter(p => p.estado === "entregado");
-  return `<div class="card" style="border-top-color:var(--khaki)"><div class="mesa">Hoy</div>
-    <p style="margin-top:8px;font-weight:700">${ent.length} pedidos entregados · ${clp(ent.reduce((a, p) => a + Number(p.total), 0))}</p></div>`;
-}
-
 function tarjeta(p){
   const items = typeof p.items === "string" ? JSON.parse(p.items) : p.items;
   const hora = new Date(p.fecha).toLocaleTimeString("es-CL", { hour: "2-digit", minute: "2-digit" });
@@ -123,19 +202,218 @@ function tarjeta(p){
   return `<div class="card ${p.estado}">
     <div class="top"><span class="mesa">${/^\d+$/.test(p.mesa) ? "Mesa " + p.mesa : esc(p.mesa)}</span><span class="meta">#${p.id} · ${hora}<br>hace ${min} min</span></div>
     ${p.nombre ? `<div class="quien">${esc(p.nombre)}</div>` : ""}
-    <ul>${items.map(i => `<li><b>${i.cant}×</b><span>${esc(i.nombre)}</span></li>`).join("")}</ul>
+    <ul>${items.map(i => `<li><b>${i.cant}×</b><span>${esc(i.nombre)}${i.detalle ? `<small style="display:block;color:var(--cafe);font-weight:700">${esc(i.detalle)}</small>` : ""}</span></li>`).join("")}</ul>
     ${p.nota ? `<div class="nota">📝 ${esc(p.nota)}</div>` : ""}
     <div class="pie"><span class="total">${clp(p.total)}</span>${sig ? `<button class="accion ${sig[2]}" onclick="mover(${p.id},'${sig[0]}')">${sig[1]}</button>` : ""}</div>
   </div>`;
 }
-
 async function mover(id, e){
   const p = pedidos.find(x => x.id == id); if (p) p.estado = e; pintar();
   await Api.estado(PIN, id, e).catch(() => {}); cargar();
 }
-const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 
-if (DEMO || PIN) document.getElementById("pin").value = PIN;
+/* ---------- Reportes y rentabilidad ---------- */
+function rango(k){
+  const n = new Date(), ini = new Date(n.getFullYear(), n.getMonth(), n.getDate());
+  if (k === "hoy") return [ini, new Date(ini.getTime() + 864e5)];
+  if (k === "semana") return [new Date(ini.getTime() - 6 * 864e5), new Date(ini.getTime() + 864e5)];
+  if (k === "mes") return [new Date(n.getFullYear(), n.getMonth(), 1), new Date(n.getFullYear(), n.getMonth() + 1, 1)];
+  return [new Date(n.getFullYear(), n.getMonth() - 1, 1), new Date(n.getFullYear(), n.getMonth(), 1)];
+}
+async function cargarReporte(){
+  document.getElementById("periodos").innerHTML = Object.entries(PERIODOS).map(([k, v]) =>
+    `<button class="${k === periodo ? "on" : ""}" onclick="periodo='${k}';cargarReporte()">${v}</button>`).join("");
+  document.getElementById("rep").innerHTML = `<div class="vacio">Calculando…</div>`;
+  const [d, h] = rango(periodo);
+  const r = await Api.reporte(PIN, d, h).catch(() => ({ ok: false }));
+  if (!r.ok) { document.getElementById("rep").innerHTML = `<div class="vacio">No se pudo cargar el reporte. Revisa la conexión.</div>`; return; }
+  repData = r; pintarReporte();
+}
+function pintarReporte(){
+  const { pedidos: ps, costos } = repData;
+  // productos: los de la carta + cualquiera vendido que ya no esté en la carta
+  const prod = {};
+  MENU.forEach(c => c.items.forEach(i => prod[i.nombre] = { nombre: i.nombre, cat: c.cat, u: 0, ventas: 0 }));
+  const porDia = {}, porHora = {};
+  ps.forEach(p => {
+    const f = new Date(p.fecha), hr = f.getHours();
+    const dia = `${f.getFullYear()}-${String(f.getMonth() + 1).padStart(2, "0")}-${String(f.getDate()).padStart(2, "0")}`;
+    porDia[dia] = (porDia[dia] || 0) + Number(p.total);
+    porHora[hr] = (porHora[hr] || 0) + 1;
+    (typeof p.items === "string" ? JSON.parse(p.items) : p.items).forEach(i => {
+      const x = prod[i.nombre] || (prod[i.nombre] = { nombre: i.nombre, cat: "Otros", u: 0, ventas: 0 });
+      x.u += i.cant; x.ventas += i.cant * i.precio;
+    });
+  });
+  const lista = Object.values(prod).sort((a, b) => b.ventas - a.ventas || a.nombre.localeCompare(b.nombre));
+  let ventas = 0, costo = 0, ventasConCosto = 0, sinCosto = 0;
+  lista.forEach(x => {
+    ventas += x.ventas;
+    const c = costos[x.nombre];
+    if (c > 0) { costo += c * x.u; ventasConCosto += x.ventas; } else if (x.u) sinCosto++;
+  });
+  const ganancia = ventasConCosto - costo, nPed = ps.length;
+  const top = lista.filter(x => x.u)[0];
+  const maxDia = Math.max(1, ...Object.values(porDia)), maxHora = Math.max(1, ...Object.values(porHora));
+  const horas = Object.keys(porHora).map(Number).sort((a, b) => a - b);
+
+  document.getElementById("rep").innerHTML = `
+    <div class="kpis">
+      <div class="kpi destacado"><small>Ventas</small><b>${clp(ventas)}</b><span>${PERIODOS[periodo]}</span></div>
+      <div class="kpi"><small>Pedidos</small><b>${nPed}</b><span>${top ? "Top: " + esc(top.nombre) : "Sin ventas aún"}</span></div>
+      <div class="kpi"><small>Ticket promedio</small><b>${nPed ? clp(ventas / nPed) : "—"}</b><span>por pedido</span></div>
+      <div class="kpi"><small>Costo estimado</small><b>${clp(costo)}</b><span>de lo vendido</span></div>
+      <div class="kpi"><small>Ganancia estimada</small><b class="${ganancia < 0 ? "neg" : ""}">${clp(ganancia)}</b><span>Margen ${ventasConCosto ? pct(ganancia / ventasConCosto) : "—"}</span></div>
+    </div>
+    ${sinCosto ? `<div class="aviso">⚠️ ${sinCosto} producto${sinCosto > 1 ? "s" : ""} vendido${sinCosto > 1 ? "s" : ""} sin costo cargado. Ingresa el costo abajo para que la ganancia sea exacta.</div>` : ""}
+    <div class="dos">
+      <div class="bloque barras"><h3>Ventas por día</h3>${Object.keys(porDia).length ? Object.entries(porDia).sort().map(([k, v]) =>
+        `<div class="fila"><span>${k.slice(8)}/${k.slice(5, 7)}</span><div class="bar" style="width:${v / maxDia * 100}%"></div><span class="v">${clp(v)}</span></div>`).join("") : `<p style="color:var(--suave)">Sin ventas en este período.</p>`}</div>
+      <div class="bloque barras"><h3>Horas con más pedidos</h3>${horas.length ? horas.map(h =>
+        `<div class="fila"><span>${String(h).padStart(2, "0")}:00</span><div class="bar" style="width:${porHora[h] / maxHora * 100}%;background:var(--cafe)"></div><span class="v">${porHora[h]} ped.</span></div>`).join("") : `<p style="color:var(--suave)">Sin datos.</p>`}</div>
+    </div>
+    <div class="bloque">
+      <h3>Rentabilidad por producto</h3>
+      <p style="color:var(--suave);font-size:14px;margin-bottom:10px">Escribe cuánto te cuesta hacer cada producto (ingredientes y envase). Se guarda en tu planilla y se usa en todos los reportes.</p>
+      <div class="tabla"><table>
+        <tr><th>Producto</th><th class="n">Unid.</th><th class="n">Ventas</th><th class="n">Costo unit.</th><th class="n">Ganancia</th><th class="n">Margen</th></tr>
+        ${lista.map((x, k) => {
+          const c = costos[x.nombre] || 0, precio = todosCarta[x.nombre];
+          const g = c ? x.ventas - c * x.u : null, m = c && precio ? (precio - c) / precio : null;
+          return `<tr><td>${esc(x.nombre)}</td><td class="n">${x.u}</td><td class="n">${clp(x.ventas)}</td>
+            <td class="n"><input type="number" min="0" step="50" data-nombre="${esc(x.nombre)}" value="${c || ""}" placeholder="$"></td>
+            <td class="n ${g < 0 ? "neg" : ""}">${g === null ? "—" : clp(g)}</td>
+            <td class="n ${m !== null && m < .4 ? "neg" : "pos"}">${m === null ? "—" : pct(m)}</td></tr>`;
+        }).join("")}
+      </table></div>
+      <button class="guardar" onclick="guardarCostos(this)">Guardar costos</button>
+      ${repData.planilla ? `<a class="link-planilla" href="${repData.planilla}" target="_blank">Abrir planilla en Drive ↗</a>` : ""}
+    </div>`;
+}
+let MENU = CARTA, todosCarta = {};
+function indexarMenu(){ todosCarta = {}; MENU.forEach(c => c.items.forEach(i => todosCarta[i.nombre] = i.precio)); }
+indexarMenu();
+Api.carta().then(c => { if (c && c.length) { MENU = c; indexarMenu(); } }).catch(() => {});
+async function guardarCostos(btn){
+  const costos = {};
+  document.querySelectorAll("input[data-nombre]").forEach(i => { if (i.value !== "") costos[i.dataset.nombre] = Number(i.value); });
+  btn.disabled = true; btn.textContent = "Guardando…";
+  const r = await Api.guardarCostos(PIN, costos).catch(() => ({ ok: false }));
+  btn.disabled = false; btn.textContent = r.ok ? "Guardado ✓" : "Error, reintenta";
+  if (r.ok) { Object.assign(repData.costos, costos); setTimeout(pintarReporte, 700); }
+}
+
+
+/* ---------- Editor de carta ---------- */
+let ed = null, sucio = false;
+const opcATexto = ops => (ops || []).map(o => `${o.titulo}: ${o.valores.join(", ")}`).join("\n");
+function textoAOpc(t){
+  return t.split("\n").map(l => l.trim()).filter(Boolean).map(l => {
+    const i = l.indexOf(":"); if (i < 0) return null;
+    const titulo = l.slice(0, i).trim(), valores = l.slice(i + 1).split(",").map(v => v.trim()).filter(Boolean);
+    const m = titulo.match(/elige\s+(\d+)/i), o = { titulo, valores };
+    if (m && +m[1] > 1) o.elegir = +m[1];
+    return valores.length ? o : null;
+  }).filter(Boolean);
+}
+async function abrirEditor(){
+  const el = document.getElementById("editor");
+  el.innerHTML = `<div class="vacio">Cargando carta…</div>`;
+  const c = await Api.carta().catch(() => null);
+  MENU = c && c.length ? c : CARTA; indexarMenu();
+  ed = JSON.parse(JSON.stringify(MENU)); sucio = false; pintarEditor();
+}
+function marcarSucio(){ sucio = true; const b = document.getElementById("edEstado"); if (b) b.textContent = "Cambios sin guardar"; }
+function setv(k, j, campo, v){
+  const o = j === null ? ed[k] : ed[k].items[j];
+  if (campo === "precio") o.precio = Math.max(0, Math.round(Number(v) || 0));
+  else if (campo === "disponible") o.disponible = v;
+  else if (campo === "opciones") { const ops = textoAOpc(v); if (ops.length) o.opciones = ops; else delete o.opciones; }
+  else if (v === "" && campo !== "nombre" && campo !== "cat") delete o[campo];
+  else o[campo] = v;
+  marcarSucio();
+}
+function mover2(k, j, d){
+  const arr = j === null ? ed : ed[k].items, i = j === null ? k : j, n = i + d;
+  if (n < 0 || n >= arr.length) return;
+  [arr[i], arr[n]] = [arr[n], arr[i]]; marcarSucio(); pintarEditor();
+}
+function borrar(k, j){
+  if (j === null) { if (ed[k].items.length && !confirm(`¿Borrar la categoría "${ed[k].cat}" y sus ${ed[k].items.length} productos?`)) return; ed.splice(k, 1); }
+  else { if (!confirm(`¿Borrar "${ed[k].items[j].nombre || "este producto"}"?`)) return; ed[k].items.splice(j, 1); }
+  marcarSucio(); pintarEditor();
+}
+function nuevoProd(k){ ed[k].items.push({ id: "p" + Date.now().toString(36), nombre: "", precio: 0 }); marcarSucio(); pintarEditor();
+  setTimeout(() => { const i = document.querySelectorAll(`[data-cat="${k}"] input.nom`); i[i.length - 1]?.focus(); }, 50); }
+function nuevaCat(){ ed.push({ cat: "Nueva categoría", icono: "⭐", items: [] }); marcarSucio(); pintarEditor(); window.scrollTo(0, document.body.scrollHeight); }
+function achicar(file){
+  return new Promise((ok, mal) => {
+    const img = new Image(), url = URL.createObjectURL(file);
+    img.onload = () => { const m = 900, e = Math.min(1, m / Math.max(img.width, img.height));
+      const cv = document.createElement("canvas"); cv.width = Math.round(img.width * e); cv.height = Math.round(img.height * e);
+      cv.getContext("2d").drawImage(img, 0, 0, cv.width, cv.height); URL.revokeObjectURL(url); ok(cv.toDataURL("image/jpeg", .8)); };
+    img.onerror = mal; img.src = url;
+  });
+}
+async function subir(k, j, input){
+  const f = input.files[0]; if (!f) return;
+  const box = document.getElementById(`ft-${k}-${j}`); box.innerHTML = "Subiendo…";
+  try {
+    const r = await Api.subirFoto(PIN, await achicar(f));
+    if (!r.ok) throw 0;
+    ed[k].items[j].foto = r.url; marcarSucio();
+  } catch { alert("No se pudo subir la foto. Intenta con otra imagen."); }
+  pintarEditor();
+}
+function quitarFoto(k, j){ delete ed[k].items[j].foto; marcarSucio(); pintarEditor(); }
+function pintarEditor(){
+  const q = v => esc(v ?? "");
+  document.getElementById("editor").innerHTML = `
+  <div class="ed-barra"><button class="guardar" onclick="guardarCarta(this)">Guardar carta</button><span id="edEstado">${sucio ? "Cambios sin guardar" : "Todo guardado"}</span>
+    <a href="./" target="_blank" class="link-planilla">Ver carta ↗</a></div>
+  <p class="ed-ayuda">Tip: escribe <b>**texto**</b> para destacarlo en café y <b>++texto++</b> para destacarlo en verde. En opciones, una línea por elección: <i>Fruta (75 g): Maracuyá, Manzana, Naranja</i>. Si el título dice <i>(elige 3)</i>, el cliente elige 3.</p>
+  ${ed.map((c, k) => `
+    <div class="bloque ed-cat" data-cat="${k}">
+      <div class="ed-cab">
+        <input class="ico" value="${q(c.icono)}" oninput="setv(${k},null,'icono',this.value)" aria-label="Ícono">
+        <input class="tit" value="${q(c.cat)}" oninput="setv(${k},null,'cat',this.value)" aria-label="Nombre de la categoría">
+        <span class="ed-btns"><button onclick="mover2(${k},null,-1)" title="Subir">↑</button><button onclick="mover2(${k},null,1)" title="Bajar">↓</button><button onclick="borrar(${k},null)" title="Borrar">🗑</button></span>
+      </div>
+      <input class="ed-desc" value="${q(c.desc)}" placeholder="Descripción de la categoría (opcional)" oninput="setv(${k},null,'desc',this.value)">
+      ${c.items.map((i, j) => `
+        <div class="ed-item ${i.disponible === false ? "agotado" : ""}">
+          <div class="ed-foto" id="ft-${k}-${j}">
+            ${i.foto ? `<img src="${q(i.foto)}" alt=""><button class="mini" onclick="quitarFoto(${k},${j})">Quitar</button>` : `<span>Sin foto</span>`}
+            <label class="mini">${i.foto ? "Cambiar" : "Subir foto"}<input type="file" accept="image/*" hidden onchange="subir(${k},${j},this)"></label>
+          </div>
+          <div class="ed-campos">
+            <div class="ed-fila"><input class="nom" value="${q(i.nombre)}" placeholder="Nombre del producto" oninput="setv(${k},${j},'nombre',this.value)">
+              <input class="pre" type="number" min="0" step="10" value="${i.precio || ""}" placeholder="Precio" oninput="setv(${k},${j},'precio',this.value)"></div>
+            <textarea rows="2" placeholder="Descripción (opcional)" oninput="setv(${k},${j},'desc',this.value)">${q(i.desc)}</textarea>
+            <textarea rows="${Math.max(1, (i.opciones || []).length)}" placeholder="Opciones a elegir (opcional)" oninput="setv(${k},${j},'opciones',this.value)">${q(opcATexto(i.opciones))}</textarea>
+            <div class="ed-fila">
+              <input class="eti" value="${q(i.etiqueta)}" placeholder="Etiqueta (ej. Nuevo)" oninput="setv(${k},${j},'etiqueta',this.value)">
+              <label class="chk"><input type="checkbox" ${i.disponible === false ? "" : "checked"} onchange="setv(${k},${j},'disponible',this.checked);this.closest('.ed-item').classList.toggle('agotado',!this.checked)"> Disponible</label>
+              <span class="ed-btns"><button onclick="mover2(${k},${j},-1)">↑</button><button onclick="mover2(${k},${j},1)">↓</button><button onclick="borrar(${k},${j})">🗑</button></span>
+            </div>
+          </div>
+        </div>`).join("")}
+      <button class="ed-add" onclick="nuevoProd(${k})">+ Agregar producto</button>
+    </div>`).join("")}
+  <button class="ed-add grande" onclick="nuevaCat()">+ Agregar categoría</button>`;
+}
+async function guardarCarta(btn){
+  for (const c of ed) for (const i of c.items) if (!i.nombre.trim()) { alert(`Hay un producto sin nombre en "${c.cat}".`); return; }
+  btn.disabled = true; btn.textContent = "Guardando…";
+  const r = await Api.guardarCarta(PIN, ed).catch(() => ({ ok: false }));
+  btn.disabled = false; btn.textContent = "Guardar carta";
+  if (!r.ok) { alert("No se pudo guardar: " + (r.error || "revisa la conexión")); return; }
+  MENU = JSON.parse(JSON.stringify(ed)); indexarMenu(); sucio = false;
+  document.getElementById("edEstado").textContent = "Guardado ✓ · ya se ve en la carta";
+}
+window.addEventListener("beforeunload", e => { if (sucio) { e.preventDefault(); e.returnValue = ""; } });
+
+if (PIN) document.getElementById("pin").value = PIN;
 if (DEMO) entrar();
 </script>
 </body>

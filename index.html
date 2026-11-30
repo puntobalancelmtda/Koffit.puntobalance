@@ -6,7 +6,7 @@
 <title>Kóffit · Carta</title>
 <meta name="theme-color" content="#2E3B1B">
 <link rel="icon" href="logo-verde.png">
-<link href="https://fonts.googleapis.com/css2?family=Shirkhand&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Shrikhand&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
 <style>
 :root{--verde:#2E3B1B;--verde2:#3B4D24;--salvia:#7F955C;--khaki:#BDBE87;--crema:#F6F1E7;--blanco:#FFFDF8;--cafe:#6E3720;--texto:#2A2A22;--suave:#6B6B5C}
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
@@ -23,7 +23,17 @@ nav button{flex:none;border:0;background:var(--blanco);color:var(--verde);font:7
 nav button.on{background:var(--verde);color:var(--crema)}
 main{max-width:640px;margin:0 auto;padding:6px 16px}
 section{padding-top:22px;scroll-margin-top:64px}
-h2{font-family:Shirkhand,serif;font-weight:400;color:var(--verde);font-size:26px;margin:0 4px 12px}
+h2{font-family:Shrikhand,serif;font-weight:400;color:var(--verde);font-size:26px;margin:0 4px 12px}
+.foto{width:76px;height:76px;border-radius:12px;object-fit:cover;flex:none;background:#ECE6D6}
+.foto-grande{width:100%;max-height:220px;object-fit:cover;border-radius:16px;margin-bottom:14px}
+.cat-desc{margin:-4px 4px 14px;font-size:15px;color:var(--suave);line-height:1.4}
+.hl{color:var(--cafe);font-weight:800}.hl2{color:var(--salvia);font-weight:800}
+.badge{display:inline-block;background:var(--khaki);color:var(--verde);font-size:11px;font-weight:800;padding:2px 8px;border-radius:99px;margin-left:6px;vertical-align:2px}
+.opc h4{font-size:15px;font-weight:800;margin:16px 0 8px;color:var(--verde)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button{border:1.5px solid #d8d0bc;background:var(--blanco);color:var(--texto);font:700 15px Nunito;padding:10px 14px;border-radius:99px}
+.chips button.on{background:var(--verde);border-color:var(--verde);color:var(--crema)}
+.linea .det{display:block;font-size:13px;color:var(--suave);font-weight:600}
 .item{background:var(--blanco);border-radius:16px;padding:14px 14px 14px 16px;margin-bottom:10px;display:flex;align-items:center;gap:12px;box-shadow:0 1px 3px rgba(46,59,27,.07)}
 .item .info{flex:1;min-width:0}
 .item h3{font-size:16px;font-weight:800;line-height:1.25}
@@ -56,7 +66,8 @@ textarea{resize:none;height:70px}
 .ok h2{margin-bottom:6px}
 .ok p{color:var(--suave);line-height:1.5}
 .demo{background:#FFE9B0;color:#6b5000;text-align:center;font-size:12px;padding:6px;font-weight:700}
-footer{text-align:center;color:var(--suave);font-size:12px;padding:30px 0 10px}
+footer{text-align:center;color:var(--suave);font-size:12px;padding:30px 0 10px;line-height:2}
+.btn-panel{display:inline-block;margin-top:10px;padding:8px 16px;border:1.5px solid #cfc6b0;border-radius:99px;color:var(--verde);font-weight:800;text-decoration:none;font-size:13px}
 </style>
 </head>
 <body>
@@ -67,7 +78,7 @@ footer{text-align:center;color:var(--suave);font-size:12px;padding:30px 0 10px}
 </header>
 <nav id="nav"></nav>
 <main id="carta"></main>
-<footer>Kóffit · Centro Deportivo Impulso</footer>
+<footer>Kóffit · Centro Deportivo Impulso<br><a class="btn-panel" href="panel.html">🔒 Abrir panel</a></footer>
 
 <button class="barra" id="barra" onclick="abrir()"><span><span class="cnt" id="cnt">0</span>Ver mi pedido</span><span id="tot">$0</span></button>
 
@@ -80,25 +91,31 @@ footer{text-align:center;color:var(--suave);font-size:12px;padding:30px 0 10px}
 <script>
 const qs = new URLSearchParams(location.search);
 let mesa = qs.get("mesa") || "";
-const carrito = {}; // id -> cantidad
-const todos = {}; CARTA.forEach(c => c.items.forEach(i => todos[i.id] = i));
+const carrito = {}; // clave -> { id, opts:[], n }
+let MENU = (() => { try { return JSON.parse(localStorage.getItem("koffit_carta_cache")) || CARTA; } catch { return CARTA; } })();
+const todos = {};
+function indexar(){ Object.keys(todos).forEach(k => delete todos[k]); MENU.forEach(c => c.items.forEach(i => todos[i.id] = i)); }
+indexar();
 if (DEMO) document.getElementById("demo").hidden = false;
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const fmt = s => esc(s).replace(/\*\*(.+?)\*\*/g, '<span class="hl">$1</span>').replace(/\+\+(.+?)\+\+/g, '<span class="hl2">$1</span>');
 
 function pintarMesa(){ document.getElementById("mesaTag").textContent = mesa ? `Mesa ${mesa}` : "Pide desde tu mesa"; }
 
 function render(){
   const nav = document.getElementById("nav"), main = document.getElementById("carta");
   nav.innerHTML = ""; main.innerHTML = "";
-  CARTA.forEach((c, k) => {
+  MENU.forEach((c, k) => {
     const items = c.items.filter(i => i.disponible !== false);
     if (!items.length) return;
     const b = document.createElement("button"); b.textContent = `${c.icono} ${c.cat}`; b.dataset.k = k;
     b.onclick = () => document.getElementById("cat" + k).scrollIntoView({ behavior: "smooth" });
     nav.appendChild(b);
     const s = document.createElement("section"); s.id = "cat" + k;
-    s.innerHTML = `<h2>${c.cat}</h2>` + items.map(i => `
+    s.innerHTML = `<h2>${esc(c.cat)}</h2>${c.desc ? `<p class="cat-desc">${fmt(c.desc)}</p>` : ""}` + items.map(i => `
       <div class="item">
-        <div class="info"><h3>${i.nombre}</h3>${i.desc ? `<p>${i.desc}</p>` : ""}<div class="precio">${clp(i.precio)}</div></div>
+        ${i.foto ? `<img class="foto" src="${esc(i.foto)}" alt="" loading="lazy">` : ""}
+        <div class="info"><h3>${fmt(i.nombre)}${i.etiqueta ? `<span class="badge">${esc(i.etiqueta)}</span>` : ""}</h3>${i.desc ? `<p>${fmt(i.desc)}</p>` : ""}<div class="precio">${clp(i.precio)}</div></div>
         <div class="ctrl" id="ctrl-${i.id}"></div>
       </div>`).join("");
     main.appendChild(s);
@@ -107,22 +124,53 @@ function render(){
   espiarScroll();
 }
 
+const cantDe = id => Object.values(carrito).filter(x => x.id === id).reduce((a, x) => a + x.n, 0);
 function pintarCtrl(id){
   const el = document.getElementById("ctrl-" + id); if (!el) return;
-  const n = carrito[id] || 0;
+  const n = cantDe(id), conOpc = !!todos[id].opciones;
+  if (conOpc) { el.innerHTML = `${n ? `<span class="n">${n}</span>` : ""}<button class="btn-add" onclick="elegir('${id}')" aria-label="Agregar">+</button>`; return; }
   el.innerHTML = n
     ? `<button class="btn-menos" onclick="cambiar('${id}',-1)">−</button><span class="n">${n}</span><button class="btn-add" onclick="cambiar('${id}',1)">+</button>`
     : `<button class="btn-add" onclick="cambiar('${id}',1)" aria-label="Agregar">+</button>`;
 }
 
-function cambiar(id, d){
-  carrito[id] = Math.max(0, (carrito[id] || 0) + d);
-  if (!carrito[id]) delete carrito[id];
-  pintarCtrl(id); barra();
-  if (document.getElementById("modal").classList.contains("abierta")) hojaPedido();
+function cambiar(clave, d, opts){
+  if (!carrito[clave]) carrito[clave] = { id: clave.split("|")[0], opts: opts || [], n: 0 };
+  carrito[clave].n += d;
+  if (carrito[clave].n <= 0) delete carrito[clave];
+  pintarCtrl(clave.split("|")[0]); barra();
+  if (document.getElementById("modal").classList.contains("abierta") && document.getElementById("hoja").dataset.modo === "pedido") hojaPedido();
 }
 
-const totales = () => Object.entries(carrito).reduce((a, [id, n]) => ({ n: a.n + n, t: a.t + n * todos[id].precio }), { n: 0, t: 0 });
+/* Elegir opciones (ej. fruta + verdura) */
+let eleccion = [];
+function elegir(id){
+  const it = todos[id]; eleccion = it.opciones.map(() => []);
+  opcId = id; const h = document.getElementById("hoja"); h.dataset.modo = "opciones";
+  h.innerHTML = `${it.foto ? `<img class="foto-grande" src="${esc(it.foto)}" alt="">` : ""}<h2>${esc(it.nombre)}</h2><p style="color:var(--suave)">${it.desc ? fmt(it.desc) + " · " : ""}<b style="color:var(--cafe)">${clp(it.precio)}</b></p>
+    ${it.opciones.map((o, k) => `<div class="opc"><h4>${esc(o.titulo)}</h4><div class="chips" id="op${k}">${o.valores.map((v, j) =>
+      `<button onclick="marcar(${k},${j})">${esc(v)}</button>`).join("")}</div></div>`).join("")}
+    <button class="enviar" id="btnOpc" disabled onclick="agregarConOpc('${id}')">Falta: ${esc(it.opciones[0].titulo)}</button>`;
+  document.getElementById("modal").classList.add("abierta");
+}
+let opcId = null;
+function marcar(k, j){
+  const o = todos[opcId].opciones[k], max = o.elegir || 1, sel = eleccion[k];
+  if (sel.includes(j)) sel.splice(sel.indexOf(j), 1);
+  else if (max === 1) sel.splice(0, 1, j);
+  else if (sel.length < max) sel.push(j);
+  [...document.getElementById("op" + k).children].forEach((b, x) => b.classList.toggle("on", sel.includes(x)));
+  const faltan = todos[opcId].opciones.findIndex((o, x) => eleccion[x].length !== (o.elegir || 1));
+  const b = document.getElementById("btnOpc");
+  b.disabled = faltan >= 0;
+  b.textContent = faltan < 0 ? "Agregar al pedido" : "Falta: " + todos[opcId].opciones[faltan].titulo;
+}
+function agregarConOpc(id){
+  const opts = todos[id].opciones.map((o, k) => eleccion[k].slice().sort((a, b) => a - b).map(j => o.valores[j]).join(", "));
+  cambiar(id + "|" + opts.join("|"), 1, opts); cerrar();
+}
+
+const totales = () => Object.values(carrito).reduce((a, x) => ({ n: a.n + x.n, t: a.t + x.n * todos[x.id].precio }), { n: 0, t: 0 });
 
 function barra(){
   const { n, t } = totales();
@@ -137,17 +185,18 @@ function cerrar(){ document.getElementById("modal").classList.remove("abierta");
 function hojaPedido(){
   const { n, t } = totales();
   if (!n) { cerrar(); return; }
+  const h = document.getElementById("hoja"); h.dataset.modo = "pedido";
   const opcMesas = Array.from({ length: NUM_MESAS }, (_, i) => `<option ${mesa == i + 1 ? "selected" : ""}>${i + 1}</option>`).join("");
-  document.getElementById("hoja").innerHTML = `
+  h.innerHTML = `
     <h2>Tu pedido</h2>
-    ${Object.entries(carrito).map(([id, q]) => `
-      <div class="linea"><span class="nom">${todos[id].nombre}</span>
-        <div class="ctrl"><button class="btn-menos" onclick="cambiar('${id}',-1)">−</button><span class="n">${q}</span><button class="btn-add" onclick="cambiar('${id}',1)">+</button></div>
-        <span class="sub">${clp(q * todos[id].precio)}</span></div>`).join("")}
+    ${Object.entries(carrito).map(([k, x]) => `
+      <div class="linea"><span class="nom">${esc(todos[x.id].nombre)}${x.opts.length ? `<span class="det">${esc(x.opts.join(" + "))}</span>` : ""}</span>
+        <div class="ctrl"><button class="btn-menos" onclick="cambiar('${esc(k)}',-1)">−</button><span class="n">${x.n}</span><button class="btn-add" onclick="cambiar('${esc(k)}',1)">+</button></div>
+        <span class="sub">${clp(x.n * todos[x.id].precio)}</span></div>`).join("")}
     <div class="total"><span>Total</span><span>${clp(t)}</span></div>
     ${qs.get("mesa") ? "" : `<label>¿En qué mesa estás?</label><select id="selMesa"><option value="">Elegir mesa</option>${opcMesas}<option value="Para llevar">Para llevar</option></select>`}
     <label>Tu nombre (opcional)</label><input id="nombre" maxlength="40" placeholder="Para llamarte cuando esté listo">
-    <label>Comentario (opcional)</label><textarea id="nota" maxlength="200" placeholder="Ej: sin aceitunas, leche vegetal…"></textarea>
+    <label>Comentario (opcional)</label><textarea id="nota" maxlength="200" placeholder="Ej: sin aceitunas, poco hielo…"></textarea>
     <button class="enviar" id="btnEnviar" onclick="enviar()">Enviar pedido · ${clp(t)}</button>
     <p class="aviso">El pago se realiza en caja.</p>`;
 }
@@ -159,14 +208,14 @@ async function enviar(){
   const { t } = totales();
   const pedido = {
     mesa, nombre: document.getElementById("nombre").value.trim(), nota: document.getElementById("nota").value.trim(),
-    items: Object.entries(carrito).map(([id, q]) => ({ nombre: todos[id].nombre, cant: q, precio: todos[id].precio })), total: t,
+    items: Object.values(carrito).map(x => ({ nombre: todos[x.id].nombre, detalle: x.opts.join(" + "), cant: x.n, precio: todos[x.id].precio })), total: t,
   };
   try {
     const r = await Api.enviarPedido(pedido);
     if (!r.ok) throw new Error(r.error || "Error");
     Object.keys(carrito).forEach(k => delete carrito[k]); render(); barra(); pintarMesa();
     document.getElementById("hoja").innerHTML = `<div class="ok"><div class="check">✓</div><h2>¡Pedido enviado!</h2>
-      <p>Pedido <b>#${r.id}</b> · ${/^\d+$/.test(mesa) ? "Mesa " + mesa : mesa}<br>Ya lo estamos preparando. Pagas en caja.</p>
+      <p>Pedido <b>#${r.id}</b> · ${/^\d+$/.test(mesa) ? "Mesa " + mesa : esc(mesa)}<br>Ya lo estamos preparando. Pagas en caja.</p>
       <button class="enviar" onclick="cerrar()">Seguir mirando la carta</button></div>`;
   } catch (e) {
     btn.disabled = false; btn.textContent = "Reintentar envío";
@@ -184,6 +233,16 @@ function espiarScroll(){
 }
 
 pintarMesa(); render(); barra();
+// Trae la carta actualizada (la que edita la dueña en el panel)
+Api.carta().then(c => {
+  if (!c || !c.length) return;
+  const nueva = JSON.stringify(c);
+  localStorage.setItem("koffit_carta_cache", nueva);
+  if (nueva === JSON.stringify(MENU)) return;
+  MENU = c; indexar();
+  Object.keys(carrito).forEach(k => { if (!todos[carrito[k].id]) delete carrito[k]; });
+  render(); barra();
+}).catch(() => {});
 </script>
 </body>
 </html>

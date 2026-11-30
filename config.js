@@ -6,8 +6,11 @@ const API_URL = "https://script.google.com/macros/s/AKfycbwRU8wBUSZCfbpYodiEhzkc
 // 2) Número de mesas (para el generador de QR)
 const NUM_MESAS = 10;
 
-// 3) Carta. Para cambiar precios o productos, edita esta lista.
+// 3) Carta INICIAL. Después la dueña la edita desde el panel (pestaña "Carta") y se guarda en su planilla;
+//    desde ese momento esta lista solo se usa como respaldo.
 //    disponible:false oculta un producto sin borrarlo.
+//    Texto entre **dobles asteriscos** se destaca en color café; entre ++dobles más++ en verde.
+//    opciones: lista de elecciones que el cliente debe hacer (ej. fruta y verdura). elegir: N para escoger varias.
 const CARTA = [
   { cat: "Café", icono: "☕", items: [
     { id: "c1", nombre: "Espresso", precio: 2500 },
@@ -18,14 +21,34 @@ const CARTA = [
     { id: "c6", nombre: "Té", precio: 2000 },
     { id: "c7", nombre: "Café helado", precio: 4990 },
   ]},
-  { cat: "Jugos y batidos", icono: "🥤", items: [
-    { id: "j1", nombre: "Jugo natural", precio: 4500 },
+  { cat: "Jugos naturales", icono: "🍊", desc: "**1 porción de fruta (75 g) + 1 porción de verdura (75 g)**", items: [
+    { id: "j1", nombre: "Jugo natural", precio: 5000, desc: "Elige tu fruta y tu verdura",
+      opciones: [
+        { titulo: "Fruta (75 g)", valores: ["Maracuyá", "Frutos rojos", "Manzana", "Naranja"] },
+        { titulo: "Verdura (75 g)", valores: ["Zanahoria", "Betarraga", "Espinaca", "Pepino"] },
+      ] },
     { id: "j2", nombre: "Jugo antiinflamatorio inmuno", precio: 5500 },
     { id: "j3", nombre: "Jugo antiinflamatorio verde", precio: 5500 },
-    { id: "j4", nombre: "Batido plátano", precio: 5000 },
-    { id: "j5", nombre: "Batido plátano maracuyá", precio: 5500 },
-    { id: "j6", nombre: "Batido frutos rojos", precio: 5990 },
     { id: "j7", nombre: "Limonada menta jengibre", precio: 4800 },
+  ]},
+  { cat: "Batidos proteicos", icono: "🥤", desc: "**1 porción de lácteo, agua o agua con gas + 1 porción de proteína**", items: [
+    { id: "j4", nombre: "Batido plátano", precio: 5000, opciones: [{ titulo: "Base", valores: ["Lácteo", "Agua", "Agua con gas"] }] },
+    { id: "j5", nombre: "Batido plátano maracuyá", precio: 5500, opciones: [{ titulo: "Base", valores: ["Lácteo", "Agua", "Agua con gas"] }] },
+    { id: "j6", nombre: "Batido frutos rojos", precio: 5990, opciones: [{ titulo: "Base", valores: ["Lácteo", "Agua", "Agua con gas"] }] },
+  ]},
+  { cat: "Almuerzos", icono: "🥗", desc: "**Plato hipocalórico:** proteína + carbohidrato + vegetales, **incluye jugo del día (150 ml)**", items: [
+    { id: "a1", nombre: "Plato hipocalórico", precio: 6990, desc: "3 verduras + 1 proteína (50 g) + 1 carbohidrato (150 g) + jugo del día 150 ml",
+      opciones: [
+        { titulo: "Verduras (elige 3)", elegir: 3, valores: ["Espinaca", "Rúcula", "Lechuga", "Zanahoria", "Pimentón", "Tomate", "Cebolla caramelizada", "Champiñones", "Zapallo italiano salteado", "Pepino"] },
+        { titulo: "Proteína (50 g)", valores: ["Pollo", "Huevo", "Carne roja", "Atún", "Proteína vegetal"] },
+        { titulo: "Carbohidrato (150 g)", valores: ["Choclo", "Papa", "Habas", "Cuscús", "Quinoa", "Fideos de arroz", "Fideos integrales"] },
+      ] },
+    { id: "a2", nombre: "Plato + Prote", precio: 10990, etiqueta: "Alto en proteína", desc: "3 verduras + **3 porciones de proteína (150 g)** + 1 carbohidrato (150 g) + jugo del día 150 ml",
+      opciones: [
+        { titulo: "Verduras (elige 3)", elegir: 3, valores: ["Espinaca", "Rúcula", "Lechuga", "Zanahoria", "Pimentón", "Tomate", "Cebolla caramelizada", "Champiñones", "Zapallo italiano salteado", "Pepino"] },
+        { titulo: "Proteína (150 g)", valores: ["Pollo", "Huevo", "Carne roja", "Atún", "Proteína vegetal"] },
+        { titulo: "Carbohidrato (150 g)", valores: ["Choclo", "Papa", "Habas", "Cuscús", "Quinoa", "Fideos de arroz", "Fideos integrales"] },
+      ] },
   ]},
   { cat: "Sándwiches", icono: "🥪", items: [
     { id: "s1", nombre: "Proteico", precio: 4500, desc: "Mayonesa Kraft, 100 g de pollo, espinaca y queso granulado" },
@@ -72,6 +95,39 @@ const Api = {
   async listar(pin) {
     if (DEMO) return { ok: true, pedidos: JSON.parse(localStorage.getItem("koffit_pedidos") || "[]") };
     const r = await fetch(`${API_URL}?action=listar&pin=${encodeURIComponent(pin)}`);
+    return r.json();
+  },
+  async reporte(pin, desde, hasta) {
+    if (DEMO) {
+      const all = JSON.parse(localStorage.getItem("koffit_pedidos") || "[]");
+      return { ok: true, pedidos: all.filter(p => new Date(p.fecha) >= desde && new Date(p.fecha) < hasta),
+        costos: JSON.parse(localStorage.getItem("koffit_costos") || "{}") };
+    }
+    const r = await fetch(`${API_URL}?action=reporte&pin=${encodeURIComponent(pin)}&desde=${desde.toISOString()}&hasta=${hasta.toISOString()}`);
+    return r.json();
+  },
+  async guardarCostos(pin, costos) {
+    if (DEMO) {
+      const c = JSON.parse(localStorage.getItem("koffit_costos") || "{}");
+      localStorage.setItem("koffit_costos", JSON.stringify({ ...c, ...costos }));
+      return { ok: true };
+    }
+    const r = await fetch(API_URL, { method: "POST", body: JSON.stringify({ action: "costos", pin, costos }) });
+    return r.json();
+  },
+  async carta() {
+    if (DEMO) return JSON.parse(localStorage.getItem("koffit_carta") || "null");
+    const r = await (await fetch(`${API_URL}?action=carta`)).json();
+    return r.ok ? r.carta : null;
+  },
+  async guardarCarta(pin, carta) {
+    if (DEMO) { localStorage.setItem("koffit_carta", JSON.stringify(carta)); return { ok: true }; }
+    const r = await fetch(API_URL, { method: "POST", body: JSON.stringify({ action: "guardarCarta", pin, carta }) });
+    return r.json();
+  },
+  async subirFoto(pin, dataUrl) {
+    if (DEMO) return { ok: true, url: dataUrl };
+    const r = await fetch(API_URL, { method: "POST", body: JSON.stringify({ action: "foto", pin, data: dataUrl.split(",")[1] }) });
     return r.json();
   },
   async estado(pin, id, estado) {
