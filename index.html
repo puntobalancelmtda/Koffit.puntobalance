@@ -5,7 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Kóffit · Carta</title>
 <meta name="theme-color" content="#2E3B1B">
-<link rel="icon" href="logo-verde.png">
+<link rel="icon" type="image/png" href="icono-192.png">
+<link rel="manifest" href="manifest-carta.json">
+<link rel="apple-touch-icon" href="icono-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Kóffit">
 <link href="https://fonts.googleapis.com/css2?family=Shrikhand&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
 <style>
 :root{--verde:#2E3B1B;--verde2:#3B4D24;--salvia:#7F955C;--khaki:#BDBE87;--crema:#F6F1E7;--blanco:#FFFDF8;--cafe:#6E3720;--texto:#2A2A22;--suave:#6B6B5C}
@@ -238,6 +243,7 @@ function espiarScroll(){
 }
 
 document.getElementById("leyenda").innerHTML = Object.values(GRUPOS).map(g => `<span style="color:${g.color}"><i style="background:${g.color}"></i>${g.nombre}</span>`).join("");
+if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
 pintarMesa(); render(); barra();
 // Trae la carta actualizada (la que edita la dueña en el panel)
 Api.carta().then(c => {
