@@ -145,6 +145,20 @@ section{padding-top:26px}
 .barra{border-radius:20px}
 .barra .cnt.salta{animation:salta .35s}
 @keyframes salta{40%{transform:scale(1.35)}}
+/* detalle calórico */
+.cal{background:var(--blanco);border:1px solid #E5DECD;border-radius:16px;padding:14px;margin-top:16px}
+.cal.vacio{color:var(--suave);font-weight:700;font-size:14px;text-align:center}
+.cal-top{display:flex;justify-content:space-between;align-items:baseline;font-weight:800;color:var(--verde)}
+.cal-top b{font-size:22px;color:var(--cafe)}
+.cal-bar{display:flex;height:10px;border-radius:5px;overflow:hidden;margin:10px 0 8px;background:#ECE6D6}
+.cal-bar i{display:block;height:100%;transition:width .3s}
+.cal-mac{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--suave);font-weight:700}
+.cal-mac i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px}
+.cal-mac b{color:var(--texto)}
+.cal details{margin-top:10px;font-size:13px}
+.cal summary{cursor:pointer;font-weight:800;color:var(--verde)}
+.cal-f{display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px dashed #E5DECD;color:var(--suave);font-weight:600}
+.cal-nota{font-size:11px;color:#A39D8C;margin-top:8px}
 /* acceso directo de la dueña */
 .mi-panel{position:absolute;top:calc(12px + env(safe-area-inset-top));right:12px;z-index:4;display:inline-flex;align-items:center;gap:6px;background:var(--crema);color:var(--verde);font:800 13px Nunito;padding:8px 13px;border-radius:99px;text-decoration:none;box-shadow:0 4px 12px rgba(0,0,0,.2)}
 .mi-panel span{background:var(--cafe);color:#fff;border-radius:99px;padding:1px 8px;font-size:12px}
@@ -211,7 +225,57 @@ const GRANDE = /almuerzo|plato|batido|jugo|bowl|ensalada/i;
 function foto(i, c, extra = ""){
   return `<div class="ph" ${extra}>${i.foto ? `<img src="${esc(i.foto)}" alt="" loading="lazy">` : `<span class="emo">${esc(c.icono || "🍽️")}</span>`}${i.etiqueta && !extra.includes("mini") ? `<span class="tag">${esc(i.etiqueta)}</span>` : ""}</div>`;
 }
-const nutri = i => (i.kcal || i.prot) ? `<div class="nutri">${i.kcal ? `<span>🔥 ${esc(i.kcal)} kcal</span>` : ""}${i.prot ? `<span>💪 ${esc(i.prot)} g proteína</span>` : ""}</div>` : "";
+const nutri = i => { const r = typeof rangoKcal === "function" ? rangoKcal(i) : null;
+  if (r) return `<div class="nutri"><span>🔥 ${r[0] === r[1] ? r[0] : r[0] + "–" + r[1]} kcal aprox.</span><span>según lo que elijas</span></div>`;
+  return (i.kcal || i.prot) ? `<div class="nutri">${i.kcal ? `<span>🔥 ${esc(i.kcal)} kcal</span>` : ""}${i.prot ? `<span>💪 ${esc(i.prot)} g proteína</span>` : ""}</div>` : ""; };
+/* ---------- Detalle calórico ---------- */
+function gramosGrupo(o){
+  const m = o.titulo.match(/(\d+)\s*g\b/i);
+  return m ? +m[1] : (PORCION_DEFECTO[grupoDeTitulo(o.titulo) || "otro"] || 50);
+}
+function extrasFijos(i){ // ej. "jugo del día 150 ml" en la descripción
+  const m = String(i.desc || "").match(/jugo del d[ií]a\s*\(?(\d+)\s*ml/i);
+  return m ? [["Jugo del día", +m[1]]] : [];
+}
+function sumar(lista){ // lista de [nombre, gramos]
+  const t = { kcal: 0, p: 0, c: 0, g: 0, faltan: [] }, filas = [];
+  lista.forEach(([n, gr]) => { const v = INGREDIENTES[n];
+    if (!v) { t.faltan.push(n); return; }
+    const f = gr / 100, r = { n, gr, kcal: v.kcal * f, p: v.p * f, c: v.c * f, g: v.g * f };
+    filas.push(r); ["kcal", "p", "c", "g"].forEach(k => t[k] += r[k]); });
+  t.filas = filas; return t;
+}
+function calcular(it, eleccionIdx){
+  if (!it.opciones) return null;
+  const lista = [];
+  it.opciones.forEach((o, k) => { const gr = gramosGrupo(o), sel = eleccionIdx[k] || [], n = o.elegir || 1;
+    // si el título trae gramos y se eligen varios (ej. 3 verduras), se reparte; si no, porción por cada uno
+    const porUno = /\d+\s*g/i.test(o.titulo) && n > 1 ? gr / n : gr;
+    sel.forEach(j => lista.push([o.valores[j], porUno])); });
+  extrasFijos(it).forEach(x => lista.push(x));
+  return sumar(lista);
+}
+function rangoKcal(it){
+  if (it.kcal) return null;
+  if (!it.opciones || !it.opciones.every(o => o.valores.every(v => INGREDIENTES[v]))) return null;
+  let min = 0, max = 0;
+  it.opciones.forEach(o => { const gr = gramosGrupo(o), n = o.elegir || 1, porUno = /\d+\s*g/i.test(o.titulo) && n > 1 ? gr / n : gr;
+    const ks = o.valores.map(v => INGREDIENTES[v].kcal * porUno / 100).sort((a, b) => a - b);
+    min += ks.slice(0, n).reduce((a, b) => a + b, 0); max += ks.slice(-n).reduce((a, b) => a + b, 0); });
+  extrasFijos(it).forEach(([n, gr]) => { const v = INGREDIENTES[n]; if (v) { min += v.kcal * gr / 100; max += v.kcal * gr / 100; } });
+  return [Math.round(min / 10) * 10, Math.round(max / 10) * 10];
+}
+function cajaNutri(t, completo){
+  if (!t || !t.filas.length) return `<div class="cal vacio">🔥 Elige tus ingredientes para ver el detalle calórico</div>`;
+  const tot = t.p * 4 + t.c * 4 + t.g * 9 || 1, pc = x => Math.round(x / tot * 100);
+  return `<div class="cal">
+    <div class="cal-top"><span>🔥 Detalle calórico ${completo ? "" : "(parcial)"}</span><b>${Math.round(t.kcal)} kcal</b></div>
+    <div class="cal-bar"><i style="width:${pc(t.p * 4)}%;background:#D9731A"></i><i style="width:${pc(t.c * 4)}%;background:#7B3FA0"></i><i style="width:${pc(t.g * 9)}%;background:#1597AE"></i></div>
+    <div class="cal-mac"><span><i style="background:#D9731A"></i>Proteínas <b>${t.p.toFixed(0)} g</b></span><span><i style="background:#7B3FA0"></i>Carbohidratos <b>${t.c.toFixed(0)} g</b></span><span><i style="background:#1597AE"></i>Grasas <b>${t.g.toFixed(0)} g</b></span></div>
+    <details><summary>Ver por ingrediente</summary>${t.filas.map(r => `<div class="cal-f"><span>${esc(r.n)} · ${Math.round(r.gr)} ${r.n === "Jugo del día" ? "ml" : "g"}</span><span>${Math.round(r.kcal)} kcal</span></div>`).join("")}</details>
+    <p class="cal-nota">Valores aproximados según tablas nutricionales de referencia.</p></div>`;
+}
+
 function render(){
   const nav = document.getElementById("nav"), main = document.getElementById("carta");
   nav.innerHTML = ""; main.innerHTML = "";
@@ -248,17 +312,18 @@ function render(){
 }
 function pintarInfo(){
   document.getElementById("heroSub").textContent = INFO.lugar ? "Café · " + INFO.lugar : "";
-  const h = INFO.horario || {}, est = document.getElementById("estadoLocal");
+  const h = {}; Object.entries(INFO.horario || {}).forEach(([d, v]) => { if (v && v.length) h[d] = typeof v[0] === "string" ? [v] : v; });
+  const est = document.getElementById("estadoLocal");
   if (Object.keys(h).length) {
-    const d = new Date(), hoy = h[d.getDay()], ahora = d.toTimeString().slice(0, 5);
-    const abierto = hoy && ahora >= hoy[0] && ahora < hoy[1];
-    est.hidden = false; est.classList.toggle("cerrado", !abierto);
-    est.innerHTML = `<i></i>${abierto ? `Abierto · hasta ${hoy[1]}` : hoy && ahora < hoy[0] ? `Abre hoy a las ${hoy[0]}` : "Cerrado ahora"}`;
+    const d = new Date(), hoy = h[d.getDay()] || [], ahora = d.toTimeString().slice(0, 5);
+    const tramo = hoy.find(([a, b]) => ahora >= a && ahora < b), prox = hoy.find(([a]) => ahora < a);
+    est.hidden = false; est.classList.toggle("cerrado", !tramo);
+    est.innerHTML = `<i></i>${tramo ? `Abierto · hasta las ${tramo[1]}` : prox ? `Cerrado · abre a las ${prox[0]}` : "Cerrado por hoy"}`;
   }
   const dias = ["Dom", "Lun", "Mar", "Mié", "Jue", "Vie", "Sáb"];
-  // agrupa días seguidos con el mismo horario: "Lun–Vie 08:00–20:00 · Sáb 09:00–14:00"
+  // agrupa días seguidos con el mismo horario: "Lun–Vie 08:30–12:30 y 16:00–20:30"
   const orden = [1, 2, 3, 4, 5, 6, 0].filter(d => h[d]), grupos = [];
-  orden.forEach(d => { const g = grupos[grupos.length - 1], hr = h[d].join("–");
+  orden.forEach(d => { const g = grupos[grupos.length - 1], hr = h[d].map(r => r.join("–")).join(" y ");
     if (g && g.hr === hr && ((g.fin === 6 && d === 0) || d === g.fin + 1)) g.fin = d; else grupos.push({ ini: d, fin: d, hr }); });
   const horTxt = grupos.map(g => `${dias[g.ini]}${g.fin !== g.ini ? "–" + dias[g.fin] : ""} ${g.hr}`).join(" · ");
   document.getElementById("pie").innerHTML = `<img class="logo2" src="logo-verde.png" alt="Kóffit">
@@ -295,6 +360,7 @@ function elegir(id){
   h.innerHTML = `${it.foto ? `<img class="foto-grande" src="${esc(it.foto)}" alt="">` : ""}<h2>${esc(it.nombre)}</h2><p style="color:var(--suave)">${it.desc ? fmt(it.desc) + " · " : ""}<b style="color:var(--cafe)">${clp(it.precio)}</b></p>
     ${it.opciones.map((o, k) => `<div class="opc"><h4 style="color:${(GRUPOS[grupoDeTitulo(o.titulo)] || {}).color || "var(--verde)"}">${esc(o.titulo)}</h4><div class="chips" id="op${k}">${o.valores.map((v, j) =>
       `<button onclick="marcar(${k},${j})">${esc(v)}</button>`).join("")}</div></div>`).join("")}
+    <div id="calBox">${rangoKcal(it) || it.opciones.some(o => o.valores.some(v => INGREDIENTES[v])) ? cajaNutri(null) : ""}</div>
     <button class="enviar" id="btnOpc" disabled onclick="agregarConOpc('${id}')">Falta: ${esc(it.opciones[0].titulo)}</button>`;
   document.getElementById("modal").classList.add("abierta");
 }
@@ -306,6 +372,8 @@ function marcar(k, j){
   else if (sel.length < max) sel.push(j);
   [...document.getElementById("op" + k).children].forEach((b, x) => b.classList.toggle("on", sel.includes(x)));
   const faltan = todos[opcId].opciones.findIndex((o, x) => eleccion[x].length !== (o.elegir || 1));
+  const cb = document.getElementById("calBox");
+  if (cb && cb.innerHTML) { const t = calcular(todos[opcId], eleccion); cb.innerHTML = cajaNutri(t, faltan < 0 && !t.faltan.length); }
   const b = document.getElementById("btnOpc");
   b.disabled = faltan >= 0;
   b.textContent = faltan < 0 ? "Agregar al pedido" : "Falta: " + todos[opcId].opciones[faltan].titulo;
