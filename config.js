@@ -58,11 +58,11 @@ const CARTA = [
       ] },
   ]},
   { cat: "Sándwiches", icono: "🥪", items: [
-    { id: "s1", nombre: "Proteico", precio: 4500, desc: "Mayonesa Kraft, 100 g de pollo, espinaca y queso granulado" },
-    { id: "s2", nombre: "Napolitano", precio: 3900, desc: "Tomate, albahaca, jamón, queso y aceitunas descarozadas" },
-    { id: "s3", nombre: "Veggie", precio: 5200, desc: "Hummus de legumbres, palta, pesto y semillas de sésamo" },
-    { id: "s4", nombre: "Surtido", precio: 5500, desc: "Jamón serrano, queso granulado, champiñones salteados en mantequilla y aceitunas negras" },
-    { id: "s5", nombre: "Recovery", precio: 7000, desc: "Mayonesa Kraft, 100 g de carne, cebolla salteada, champiñones y queso granulado" },
+    { id: "s1", nombre: "Proteico", precio: 4500, desc: "{lipido:Mayonesa Kraft}, {prote:100 g de pollo}, {verdura:espinaca} y {lacteo:queso granulado}" },
+    { id: "s2", nombre: "Napolitano", precio: 3900, desc: "{verdura:Tomate}, {verdura:albahaca}, {prote:jamón}, {lacteo:queso} y {lipido:aceitunas descarozadas}" },
+    { id: "s3", nombre: "Veggie", precio: 5200, desc: "{prote:Hummus de legumbres}, {lipido:palta}, {lipido:pesto} y {lipido:semillas de sésamo}" },
+    { id: "s4", nombre: "Surtido", precio: 5500, desc: "{prote:Jamón serrano}, {lacteo:queso granulado}, {verdura:champiñones} salteados en {lipido:mantequilla} y {lipido:aceitunas negras}" },
+    { id: "s5", nombre: "Recovery", precio: 7000, desc: "{lipido:Mayonesa Kraft}, {prote:100 g de carne}, {verdura:cebolla salteada}, {verdura:champiñones} y {lacteo:queso granulado}" },
   ]},
   { cat: "Postres y dulces", icono: "🍰", items: [
     { id: "p1", nombre: "Pie de limón", precio: 4500 },
