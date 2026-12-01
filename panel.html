@@ -178,7 +178,7 @@ async function activarNoti(silencioso){
 async function notificar(p, titulo, cuerpo){
   if (!("Notification" in window) || Notification.permission !== "granted") return;
   const items = (typeof p.items === "string" ? JSON.parse(p.items) : p.items) || [];
-  titulo = titulo || `Nuevo pedido · ${/^\d+$/.test(p.mesa) ? "Mesa " + p.mesa : p.mesa}`;
+  titulo = titulo || `Nuevo pedido · ${/^\d+$/.test(p.mesa) ? "Mesa " + p.mesa : "🥡 " + p.mesa}`;
   cuerpo = cuerpo || items.map(i => `${i.cant}× ${i.nombre}${i.detalle ? " (" + i.detalle + ")" : ""}`).join("\n") + `\nTotal ${clp(p.total)}`;
   const op = { body: cuerpo, icon: "icono-192.png", badge: "icono-192.png", tag: "pedido-" + p.id, vibrate: [200, 100, 200], requireInteraction: true };
   try { const reg = swReg || await navigator.serviceWorker?.ready; if (reg) return reg.showNotification(titulo, op); } catch {}
@@ -233,7 +233,7 @@ function tarjeta(p){
   const min = Math.round((Date.now() - new Date(p.fecha)) / 60000);
   const sig = { nuevo: ["preparando", "Preparar", "prep"], preparando: ["entregado", "Entregado ✓", ""] }[p.estado];
   return `<div class="card ${p.estado}">
-    <div class="top"><span class="mesa">${/^\d+$/.test(p.mesa) ? "Mesa " + p.mesa : esc(p.mesa)}</span><span class="meta">#${p.id} · ${hora}<br>hace ${min} min</span></div>
+    <div class="top"><span class="mesa">${/^\d+$/.test(p.mesa) ? "Mesa " + p.mesa : /^retiro/i.test(p.mesa) ? "🥡 " + esc(p.mesa) : esc(p.mesa)}</span><span class="meta">#${p.id} · ${hora}<br>hace ${min} min</span></div>
     ${p.nombre ? `<div class="quien">${esc(p.nombre)}</div>` : ""}
     <ul>${items.map(i => `<li><b>${i.cant}×</b><span>${esc(i.nombre)}${i.detalle ? `<small style="display:block;color:var(--cafe);font-weight:700">${esc(i.detalle)}</small>` : ""}</span></li>`).join("")}</ul>
     ${p.nota ? `<div class="nota">📝 ${esc(p.nota)}</div>` : ""}
