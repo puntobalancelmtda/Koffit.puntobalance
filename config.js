@@ -86,12 +86,18 @@ const CARTA = [
 // Información del local (se muestra en la portada y el pie de la carta). Deja "" lo que no quieras mostrar.
 const INFO = {
   lugar: "Centro Deportivo Impulso",
-  direccion: "",   // ej: "Av. Siempre Viva 123, Illapel"
-  mapa: "",        // link de Google Maps
+  direccion: "Freire 288, Illapel",
+  mapa: "https://www.google.com/maps/search/?api=1&query=Freire+288+Illapel+Chile",
   instagram: "",   // usuario, sin @
-  whatsapp: "",    // ej: "56912345678"
-  // Horario por día (0 = domingo … 6 = sábado). Día sin horario = cerrado. Vacío = no se muestra "Abierto/Cerrado".
-  horario: {},     // ej: { 1: ["08:00", "20:00"], 2: ["08:00", "20:00"], 6: ["09:00", "14:00"] }
+  whatsapp: "56957422476",
+  // Horario por día (0 = domingo … 6 = sábado). Día sin horario = cerrado. Se pueden poner varios tramos por día.
+  horario: {
+    1: [["08:30", "12:30"], ["16:00", "20:30"]],
+    2: [["08:30", "12:30"], ["16:00", "20:30"]],
+    3: [["08:30", "12:30"], ["16:00", "20:30"]],
+    4: [["08:30", "12:30"], ["16:00", "20:30"]],
+    5: [["08:30", "12:30"], ["16:00", "20:30"]],
+  },
 };
 
 // Colores por grupo de alimento (los pidió la dueña)
@@ -118,6 +124,51 @@ function grupoDeTitulo(t){
   if (/prote/.test(t)) return "prote"; if (/carbo/.test(t)) return "carbo"; if (/verdura|vegetal/.test(t)) return "verdura";
   if (/fruta/.test(t)) return "fruta"; if (/l[aá]cteo/.test(t)) return "lacteo"; return null;
 }
+
+
+// ===================== DETALLE CALÓRICO =====================
+// Valores aproximados por 100 g de alimento listo para comer (preparado/cocido),
+// según tablas nutricionales de referencia. kcal, p = proteínas, c = carbohidratos, g = grasas (gramos).
+// Ajústalos si la dueña tiene sus propios valores.
+const INGREDIENTES = {
+  // Verduras
+  "Espinaca": { kcal: 23, p: 2.9, c: 3.6, g: 0.4 },
+  "Rúcula": { kcal: 25, p: 2.6, c: 3.7, g: 0.7 },
+  "Lechuga": { kcal: 15, p: 1.4, c: 2.9, g: 0.2 },
+  "Zanahoria": { kcal: 41, p: 0.9, c: 9.6, g: 0.2 },
+  "Pimentón": { kcal: 31, p: 1.0, c: 6.0, g: 0.3 },
+  "Tomate": { kcal: 18, p: 0.9, c: 3.9, g: 0.2 },
+  "Cebolla caramelizada": { kcal: 90, p: 1.0, c: 12, g: 4.5 },
+  "Champiñones": { kcal: 26, p: 3.2, c: 4.5, g: 0.4 },
+  "Zapallo italiano salteado": { kcal: 30, p: 1.2, c: 3.5, g: 1.5 },
+  "Pepino": { kcal: 15, p: 0.7, c: 3.6, g: 0.1 },
+  "Betarraga": { kcal: 43, p: 1.6, c: 10, g: 0.2 },
+  // Proteínas
+  "Pollo": { kcal: 165, p: 31, c: 0, g: 3.6 },
+  "Huevo": { kcal: 155, p: 13, c: 1.1, g: 11 },
+  "Carne roja": { kcal: 200, p: 27, c: 0, g: 10 },
+  "Atún": { kcal: 116, p: 26, c: 0, g: 1 },
+  "Proteína vegetal": { kcal: 144, p: 15.8, c: 3.5, g: 8.7 },
+  "Pescado del día": { kcal: 105, p: 22, c: 0, g: 1.5 },
+  "Mariscos surtidos": { kcal: 90, p: 17, c: 3, g: 1.5 },
+  // Carbohidratos
+  "Choclo": { kcal: 96, p: 3.4, c: 21, g: 1.5 },
+  "Papa": { kcal: 87, p: 1.9, c: 20, g: 0.1 },
+  "Habas": { kcal: 110, p: 7.6, c: 19.7, g: 0.4 },
+  "Cuscús": { kcal: 112, p: 3.8, c: 23, g: 0.2 },
+  "Quinoa": { kcal: 120, p: 4.4, c: 21.3, g: 1.9 },
+  "Fideos de arroz": { kcal: 108, p: 1.8, c: 24, g: 0.2 },
+  "Fideos integrales": { kcal: 124, p: 5.3, c: 26.5, g: 0.5 },
+  // Frutas
+  "Maracuyá": { kcal: 97, p: 2.2, c: 23, g: 0.7 },
+  "Frutos rojos": { kcal: 50, p: 0.8, c: 12, g: 0.3 },
+  "Manzana": { kcal: 52, p: 0.3, c: 14, g: 0.2 },
+  "Naranja": { kcal: 47, p: 0.9, c: 12, g: 0.1 },
+  // Otros
+  "Jugo del día": { kcal: 45, p: 0.5, c: 11, g: 0.1 },
+};
+// Gramos por porción cuando el título de la opción no los dice (ej. "Verduras (elige 3)")
+const PORCION_DEFECTO = { verdura: 50, fruta: 75, prote: 50, carbo: 150, otro: 50 };
 
 // ===================== API compartida (no tocar) =====================
 const DEMO = !API_URL;
