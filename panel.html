@@ -92,6 +92,7 @@ td input{width:90px;border:1.5px solid #d8d0bc;border-radius:8px;padding:6px 8px
 .ed-fila .nom{flex:1;min-width:160px;font-weight:800!important}
 .ed-fila .pre{width:120px!important}
 .ed-fila .eti{flex:1;min-width:140px}
+#editor .ed-fila .nut{width:90px}
 .chk{display:flex;gap:6px;align-items:center;font-weight:700;font-size:14px;white-space:nowrap}
 .chk input{width:auto!important}
 .ed-btns{display:flex;gap:4px;margin-left:auto}
@@ -124,9 +125,11 @@ td input{width:90px;border:1.5px solid #d8d0bc;border-radius:8px;padding:6px 8px
   <header>
     <img src="logo-crema.png" alt="Kóffit">
     <div class="vistas"><button id="vPed" class="on" onclick="vista('pedidos')">Pedidos</button><button id="vRep" onclick="vista('reportes')">Reportes</button><button id="vCar" onclick="vista('carta')">Carta</button></div>
+    <button class="btn-noti" id="btnInstalar" hidden onclick="instalar()">📲 Instalar app</button>
     <button class="btn-noti" id="btnNoti" hidden onclick="activarNoti()">🔔 Activar notificaciones</button>
     <span class="estado" id="est">Conectando…</span>
     <a class="carta-link" href="./">Ver carta</a>
+    <a class="carta-link" href="#" onclick="salir();return false" style="opacity:.7">Salir</a>
   </header>
   <section id="vistaPedidos">
     <div class="tabs" id="tabs"></div>
@@ -404,7 +407,7 @@ function pintarEditor(){
   document.getElementById("editor").innerHTML = `
   <div class="ed-barra"><button class="guardar" onclick="guardarCarta(this)">Guardar carta</button><span id="edEstado">${sucio ? "Cambios sin guardar" : "Todo guardado"}</span>
     <a href="./" target="_blank" class="link-planilla">Ver carta ↗</a></div>
-  <p class="ed-ayuda">Colores por grupo: ${Object.entries(GRUPOS).map(([k, g]) => `<b style="color:${g.color}">{${k}:texto}</b> ${g.nombre.toLowerCase()}`).join(" · ")}. Ej: <i>{prote:1 porción de proteína}</i>. También <b>**texto**</b> en café y <b>++texto++</b> en verde. En opciones, una línea por elección: <i>Fruta (75 g): Maracuyá, Manzana, Naranja</i>. Si el título dice <i>(elige 3)</i>, el cliente elige 3.</p>
+  <p class="ed-ayuda">Colores por grupo: ${Object.entries(GRUPOS).map(([k, g]) => `<b style="color:${g.color}">{${k}:texto}</b> ${g.nombre.toLowerCase()}`).join(" · ")}. Ej: <i>{prote:1 porción de proteína}</i>. También <b>**texto**</b> en café y <b>++texto++</b> en verde. En opciones, una línea por elección: <i>Fruta (75 g): Maracuyá, Manzana, Naranja</i>. Si el título dice <i>(elige 3)</i>, el cliente elige 3. Los productos con <b>etiqueta</b> (ej. "Más pedido", "Nuevo") salen en <b>Destacados</b>.</p>
   ${ed.map((c, k) => `
     <div class="bloque ed-cat" data-cat="${k}">
       <div class="ed-cab">
@@ -426,6 +429,8 @@ function pintarEditor(){
             <textarea rows="${(i.opciones || []).length ? (i.opciones || []).length * 2 : 1}" placeholder="Opciones a elegir (opcional)" oninput="setv(${k},${j},'opciones',this.value)">${q(opcATexto(i.opciones))}</textarea>
             <div class="ed-fila">
               <input class="eti" value="${q(i.etiqueta)}" placeholder="Etiqueta (ej. Nuevo)" oninput="setv(${k},${j},'etiqueta',this.value)">
+              <input class="nut" type="number" min="0" value="${q(i.kcal)}" placeholder="kcal" oninput="setv(${k},${j},'kcal',this.value)" title="Calorías (opcional)">
+              <input class="nut" type="number" min="0" value="${q(i.prot)}" placeholder="g prot." oninput="setv(${k},${j},'prot',this.value)" title="Gramos de proteína (opcional)">
               <label class="chk"><input type="checkbox" ${i.disponible === false ? "" : "checked"} onchange="setv(${k},${j},'disponible',this.checked);this.closest('.ed-item').classList.toggle('agotado',!this.checked)"> Disponible</label>
               <span class="ed-btns"><button onclick="mover2(${k},${j},-1)">↑</button><button onclick="mover2(${k},${j},1)">↓</button><button onclick="borrar(${k},${j})">🗑</button></span>
             </div>
@@ -447,7 +452,18 @@ async function guardarCarta(btn){
 window.addEventListener("beforeunload", e => { if (sucio) { e.preventDefault(); e.returnValue = ""; } });
 
 if (PIN) document.getElementById("pin").value = PIN;
-if (DEMO) entrar();
+// Entra solo si este dispositivo ya tiene el PIN guardado
+if (DEMO || PIN) entrar();
+function salir(){ if (!confirm("¿Cerrar sesión del panel en este dispositivo?")) return; localStorage.removeItem("koffit_pin"); location.reload(); }
+// Instalar el panel como app
+let promptInstalar = null;
+window.addEventListener("beforeinstallprompt", e => { e.preventDefault(); promptInstalar = e; document.getElementById("btnInstalar").hidden = false; });
+const esIOS = /iphone|ipad|ipod/i.test(navigator.userAgent), instalada = matchMedia("(display-mode: standalone)").matches || navigator.standalone;
+if (esIOS && !instalada) document.getElementById("btnInstalar").hidden = false;
+async function instalar(){
+  if (promptInstalar) { promptInstalar.prompt(); await promptInstalar.userChoice; promptInstalar = null; document.getElementById("btnInstalar").hidden = true; }
+  else alert("En iPhone: toca el botón Compartir (cuadro con flecha) y elige «Agregar a inicio». Así el panel queda como app con el logo de Kóffit.");
+}
 </script>
 </body>
 </html>

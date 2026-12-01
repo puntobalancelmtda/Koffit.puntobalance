@@ -83,6 +83,17 @@ const CARTA = [
   ]},
 ];
 
+// Información del local (se muestra en la portada y el pie de la carta). Deja "" lo que no quieras mostrar.
+const INFO = {
+  lugar: "Centro Deportivo Impulso",
+  direccion: "",   // ej: "Av. Siempre Viva 123, Illapel"
+  mapa: "",        // link de Google Maps
+  instagram: "",   // usuario, sin @
+  whatsapp: "",    // ej: "56912345678"
+  // Horario por día (0 = domingo … 6 = sábado). Día sin horario = cerrado. Vacío = no se muestra "Abierto/Cerrado".
+  horario: {},     // ej: { 1: ["08:00", "20:00"], 2: ["08:00", "20:00"], 6: ["09:00", "14:00"] }
+};
+
 // Colores por grupo de alimento (los pidió la dueña)
 const GRUPOS = {
   prote:   { color: "#D9731A", nombre: "Proteínas" },

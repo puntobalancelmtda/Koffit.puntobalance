@@ -80,18 +80,98 @@ textarea{resize:none;height:70px}
 .demo{background:#FFE9B0;color:#6b5000;text-align:center;font-size:12px;padding:6px;font-weight:700}
 footer{text-align:center;color:var(--suave);font-size:12px;padding:30px 0 10px;line-height:2}
 .btn-panel{display:inline-block;margin-top:10px;padding:8px 16px;border:1.5px solid #cfc6b0;border-radius:99px;color:var(--verde);font-weight:800;text-decoration:none;font-size:13px}
+
+/* ====== DISEÑO V2 ====== */
+[hidden]{display:none!important}
+body{background:#F4EFE4}
+header.hero{padding:0;text-align:left;background:var(--verde);position:relative;overflow:hidden}
+header.hero::before,header.hero::after{display:none}
+.hero-bg{position:absolute;inset:0;opacity:.09;background-image:radial-gradient(circle at 20% 20%,#fff 0 2px,transparent 3px),radial-gradient(circle at 70% 60%,#fff 0 2px,transparent 3px);background-size:38px 38px}
+.hero-hoja{position:absolute;right:-60px;top:-40px;width:260px;opacity:.08}
+.hero-in{position:relative;max-width:980px;margin:0 auto;padding:26px 20px 30px;display:flex;flex-direction:column;align-items:center;text-align:center}
+.hero-in img.logo{width:min(210px,56vw)}
+.hero-sub{color:#DDE3CF;font-size:14px;font-weight:700;margin-top:10px;letter-spacing:.02em}
+.hero-pills{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:14px}
+.pill{display:inline-flex;align-items:center;gap:6px;background:rgba(246,241,231,.12);border:1px solid rgba(246,241,231,.22);color:var(--crema);padding:7px 13px;border-radius:99px;font-weight:800;font-size:13px}
+.pill i{width:8px;height:8px;border-radius:50%;background:#8BC34A;box-shadow:0 0 0 3px rgba(139,195,74,.25)}
+.pill.cerrado i{background:#E57368;box-shadow:0 0 0 3px rgba(229,115,104,.25)}
+nav{background:rgba(244,239,228,.94);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid #E5DECD;justify-content:flex-start}
+@media(min-width:820px){nav{justify-content:center}}
+nav button{box-shadow:none;border:1px solid #E2DAC6;font-size:13.5px}
+main{max-width:980px}
+.leyenda{max-width:980px;margin:0 auto;padding:12px 16px 0;font-weight:700;font-size:11.5px;color:var(--suave)}
+.leyenda span{color:var(--suave)!important}
+h2{font-size:28px;margin:0 2px 4px}
+.cat-desc{margin:4px 2px 14px;font-size:14px}
+section{padding-top:26px}
+/* destacados */
+.dest{max-width:980px;margin:0 auto;padding:22px 0 0}
+.dest h2{padding:0 18px}
+.dest-row{display:flex;gap:12px;overflow-x:auto;padding:6px 18px 6px;scroll-snap-type:x mandatory;scrollbar-width:none}
+.dest-row::-webkit-scrollbar{display:none}
+.dcard{flex:none;width:250px;scroll-snap-align:start;background:var(--blanco);border-radius:20px;overflow:hidden;box-shadow:0 6px 18px rgba(46,59,27,.10);cursor:pointer}
+.dcard .ph{height:140px}
+.dcard .tx{padding:12px 14px 14px}
+.dcard b{display:block;font-size:15.5px}
+.dcard span{color:var(--cafe);font-weight:800;font-size:15px}
+/* placeholder de foto */
+.ph{position:relative;display:grid;place-items:center;background:linear-gradient(135deg,#7F955C,#3B4D24);overflow:hidden}
+.ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.ph .emo{font-size:46px;filter:drop-shadow(0 4px 8px rgba(0,0,0,.2))}
+.ph .tag{position:absolute;left:10px;top:10px;background:var(--crema);color:var(--verde);font-size:11px;font-weight:800;padding:4px 9px;border-radius:99px}
+/* tarjetas grandes */
+.grid{display:grid;grid-template-columns:1fr;gap:14px}
+@media(min-width:820px){.grid{grid-template-columns:1fr 1fr}.lista{display:grid;grid-template-columns:1fr 1fr;gap:10px}.lista .item{margin:0}}
+.big{background:var(--blanco);border-radius:22px;overflow:hidden;box-shadow:0 4px 16px rgba(46,59,27,.08);display:flex;flex-direction:column}
+.big .ph{height:170px}
+.big .bd{padding:14px 16px 16px;display:flex;flex-direction:column;gap:6px;flex:1}
+.big h3{font-size:18px;font-weight:800}
+.big p{font-size:14px;color:var(--suave);line-height:1.5}
+.big .pie{display:flex;align-items:center;justify-content:space-between;margin-top:auto;padding-top:8px}
+.big .precio{font-size:19px;margin:0;font-weight:800;color:var(--cafe)}
+.nutri{font-size:12.5px;font-weight:800;color:var(--suave);display:flex;gap:10px}
+/* lista compacta */
+.item{border-radius:16px;box-shadow:none;border:1px solid #ECE5D3;padding:12px 12px 12px 14px}
+.item .ph{width:64px;height:64px;border-radius:12px;flex:none}
+.item .ph .emo{font-size:26px}
+.item h3{font-size:15.5px}
+.item p{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.btn-add{background:var(--verde)}
+.ctrl button{width:38px;height:38px}
+/* colores como resaltado suave */
+.gr{padding:1px 5px;border-radius:6px;font-weight:800;white-space:nowrap;background:color-mix(in srgb,currentColor 11%,transparent)}
+.badge{background:#F1E6C8;color:var(--cafe)}
+/* carrito */
+.barra{border-radius:20px}
+.barra .cnt.salta{animation:salta .35s}
+@keyframes salta{40%{transform:scale(1.35)}}
+/* acceso directo de la dueña */
+.mi-panel{position:absolute;top:calc(12px + env(safe-area-inset-top));right:12px;z-index:4;display:inline-flex;align-items:center;gap:6px;background:var(--crema);color:var(--verde);font:800 13px Nunito;padding:8px 13px;border-radius:99px;text-decoration:none;box-shadow:0 4px 12px rgba(0,0,0,.2)}
+.mi-panel span{background:var(--cafe);color:#fff;border-radius:99px;padding:1px 8px;font-size:12px}
+/* pie */
+footer.pie2{max-width:980px;margin:40px auto 0;padding:26px 20px 30px;border-top:1px solid #E2DAC6;text-align:center;font-size:14px;color:var(--suave);line-height:1.7}
+footer.pie2 .logo2{width:120px;margin-bottom:8px}
+footer.pie2 .redes{display:flex;gap:10px;justify-content:center;margin:12px 0}
+footer.pie2 .redes a{display:inline-flex;align-items:center;gap:6px;border:1px solid #D8D0BC;border-radius:99px;padding:8px 14px;color:var(--verde);font-weight:800;text-decoration:none}
+footer.pie2 .candado{display:inline-block;margin-top:14px;font-size:12px;color:#A39D8C;text-decoration:none}
 </style>
 </head>
 <body>
 <div id="demo" class="demo" hidden>MODO DEMO: los pedidos se guardan solo en este navegador</div>
-<header>
-  <img src="logo-crema.png" alt="Kóffit · Nutrición y alimentación">
-  <div><span class="mesa-tag" id="mesaTag"></span></div>
+<a class="mi-panel" id="miPanel" href="panel.html" hidden>📋 Mi panel<span id="miPanelN" hidden></span></a>
+<header class="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-in">
+    <img class="logo" src="logo-crema.png" alt="Kóffit · Nutrición y alimentación">
+    <p class="hero-sub" id="heroSub"></p>
+    <div class="hero-pills"><span class="pill" id="estadoLocal" hidden></span><span class="pill" id="mesaTag"></span></div>
+  </div>
 </header>
 <nav id="nav"></nav>
 <div class="leyenda" id="leyenda"></div>
+<div class="dest" id="dest" hidden><h2>Destacados</h2><div class="dest-row" id="destRow"></div></div>
 <main id="carta"></main>
-<footer>Kóffit · Centro Deportivo Impulso<br><a class="btn-panel" href="panel.html">🔒 Abrir panel</a></footer>
+<footer class="pie2" id="pie"></footer>
 
 <button class="barra" id="barra" onclick="abrir()"><span><span class="cnt" id="cnt">0</span>Ver mi pedido</span><span id="tot">$0</span></button>
 
@@ -127,26 +207,66 @@ function setModo(m){ modo = m; guardarCampos(); hojaPedido(); }
 let campos = { nombre: "", nota: "", tel: "", hora: "", mesaSel: "" };
 function guardarCampos(){ ["nombre", "nota", "tel", "hora", "mesaSel"].forEach(k => { const e = document.getElementById(k); if (e) campos[k] = e.value; }); }
 
+const GRANDE = /almuerzo|plato|batido|jugo|bowl|ensalada/i;
+function foto(i, c, extra = ""){
+  return `<div class="ph" ${extra}>${i.foto ? `<img src="${esc(i.foto)}" alt="" loading="lazy">` : `<span class="emo">${esc(c.icono || "🍽️")}</span>`}${i.etiqueta && !extra.includes("mini") ? `<span class="tag">${esc(i.etiqueta)}</span>` : ""}</div>`;
+}
+const nutri = i => (i.kcal || i.prot) ? `<div class="nutri">${i.kcal ? `<span>🔥 ${esc(i.kcal)} kcal</span>` : ""}${i.prot ? `<span>💪 ${esc(i.prot)} g proteína</span>` : ""}</div>` : "";
 function render(){
   const nav = document.getElementById("nav"), main = document.getElementById("carta");
   nav.innerHTML = ""; main.innerHTML = "";
+  // destacados: productos con etiqueta o marcados como destacado
+  const dest = [];
+  MENU.forEach(c => c.items.forEach(i => { if (i.disponible !== false && (i.destacado || i.etiqueta)) dest.push([i, c]); }));
+  document.getElementById("dest").hidden = !dest.length;
+  document.getElementById("destRow").innerHTML = dest.map(([i, c]) => `
+    <div class="dcard" onclick="${i.opciones ? `elegir('${i.id}')` : `cambiar('${i.id}',1)`}">${foto(i, c)}
+      <div class="tx"><b>${esc(i.nombre)}</b><span>${clp(i.precio)}</span></div></div>`).join("");
   MENU.forEach((c, k) => {
     const items = c.items.filter(i => i.disponible !== false);
     if (!items.length) return;
     const b = document.createElement("button"); b.textContent = `${c.icono} ${c.cat}`; b.dataset.k = k;
     b.onclick = () => document.getElementById("cat" + k).scrollIntoView({ behavior: "smooth" });
     nav.appendChild(b);
+    const grande = c.grande ?? (GRANDE.test(c.cat) || items.some(i => i.foto));
     const s = document.createElement("section"); s.id = "cat" + k;
-    s.innerHTML = `<h2>${esc(c.cat)}</h2>${c.desc ? `<p class="cat-desc">${fmt(c.desc)}</p>` : ""}` + items.map(i => `
-      <div class="item">
-        ${i.foto ? `<img class="foto" src="${esc(i.foto)}" alt="" loading="lazy">` : ""}
-        <div class="info"><h3>${fmt(i.nombre)}${i.etiqueta ? `<span class="badge">${esc(i.etiqueta)}</span>` : ""}</h3>${i.desc ? `<p>${fmt(i.desc)}</p>` : ""}<div class="precio">${clp(i.precio)}</div></div>
-        <div class="ctrl" id="ctrl-${i.id}"></div>
-      </div>`).join("");
+    s.innerHTML = `<h2>${esc(c.cat)}</h2>${c.desc ? `<p class="cat-desc">${fmt(c.desc)}</p>` : ""}` + (grande
+      ? `<div class="grid">${items.map(i => `
+        <div class="big">${foto(i, c)}
+          <div class="bd"><h3>${fmt(i.nombre)}</h3>${i.desc ? `<p>${fmt(i.desc)}</p>` : ""}${nutri(i)}
+            <div class="pie"><span class="precio">${clp(i.precio)}</span><div class="ctrl" id="ctrl-${i.id}"></div></div></div>
+        </div>`).join("")}</div>`
+      : `<div class="lista">${items.map(i => `
+        <div class="item">${i.foto ? foto(i, c, 'data-mini="1"') : ""}
+          <div class="info"><h3>${fmt(i.nombre)}${i.etiqueta ? `<span class="badge">${esc(i.etiqueta)}</span>` : ""}</h3>${i.desc ? `<p>${fmt(i.desc)}</p>` : ""}${nutri(i)}<div class="precio">${clp(i.precio)}</div></div>
+          <div class="ctrl" id="ctrl-${i.id}"></div>
+        </div>`).join("")}</div>`);
     main.appendChild(s);
   });
   Object.keys(todos).forEach(pintarCtrl);
   espiarScroll();
+}
+function pintarInfo(){
+  document.getElementById("heroSub").textContent = INFO.lugar ? "Café · " + INFO.lugar : "";
+  const h = INFO.horario || {}, est = document.getElementById("estadoLocal");
+  if (Object.keys(h).length) {
+    const d = new Date(), hoy = h[d.getDay()], ahora = d.toTimeString().slice(0, 5);
+    const abierto = hoy && ahora >= hoy[0] && ahora < hoy[1];
+    est.hidden = false; est.classList.toggle("cerrado", !abierto);
+    est.innerHTML = `<i></i>${abierto ? `Abierto · hasta ${hoy[1]}` : hoy && ahora < hoy[0] ? `Abre hoy a las ${hoy[0]}` : "Cerrado ahora"}`;
+  }
+  const dias = ["Dom", "Lun", "Mar", "Mié", "Jue", "Vie", "Sáb"];
+  // agrupa días seguidos con el mismo horario: "Lun–Vie 08:00–20:00 · Sáb 09:00–14:00"
+  const orden = [1, 2, 3, 4, 5, 6, 0].filter(d => h[d]), grupos = [];
+  orden.forEach(d => { const g = grupos[grupos.length - 1], hr = h[d].join("–");
+    if (g && g.hr === hr && ((g.fin === 6 && d === 0) || d === g.fin + 1)) g.fin = d; else grupos.push({ ini: d, fin: d, hr }); });
+  const horTxt = grupos.map(g => `${dias[g.ini]}${g.fin !== g.ini ? "–" + dias[g.fin] : ""} ${g.hr}`).join(" · ");
+  document.getElementById("pie").innerHTML = `<img class="logo2" src="logo-verde.png" alt="Kóffit">
+    <div><b>${esc(INFO.lugar || "")}</b></div>
+    ${INFO.direccion ? `<div>📍 ${INFO.mapa ? `<a href="${esc(INFO.mapa)}" target="_blank" style="color:inherit">${esc(INFO.direccion)}</a>` : esc(INFO.direccion)}</div>` : ""}
+    ${horTxt ? `<div>🕒 ${horTxt}</div>` : ""}
+    <div class="redes">${INFO.instagram ? `<a href="https://instagram.com/${esc(INFO.instagram)}" target="_blank">📸 Instagram</a>` : ""}${INFO.whatsapp ? `<a href="https://wa.me/${esc(INFO.whatsapp)}" target="_blank">💬 WhatsApp</a>` : ""}</div>
+    <a class="candado" href="panel.html">🔒 Panel</a>`;
 }
 
 const cantDe = id => Object.values(carrito).filter(x => x.id === id).reduce((a, x) => a + x.n, 0);
@@ -199,7 +319,9 @@ const totales = () => Object.values(carrito).reduce((a, x) => ({ n: a.n + x.n, t
 
 function barra(){
   const { n, t } = totales();
-  document.getElementById("cnt").textContent = n;
+  const cnt = document.getElementById("cnt");
+  if (cnt.textContent != n) { cnt.classList.remove("salta"); void cnt.offsetWidth; cnt.classList.add("salta"); }
+  cnt.textContent = n;
   document.getElementById("tot").textContent = clp(t);
   document.getElementById("barra").classList.toggle("ver", n > 0);
 }
@@ -278,7 +400,20 @@ function espiarScroll(){
 
 document.getElementById("leyenda").innerHTML = Object.values(GRUPOS).map(g => `<span style="color:${g.color}"><i style="background:${g.color}"></i>${g.nombre}</span>`).join("");
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
-pintarMesa(); render(); barra();
+pintarInfo(); pintarMesa(); render(); barra();
+// Si en este celular ya se entró al panel (la dueña), mostrar acceso directo con pedidos nuevos
+(function(){
+  const pin = localStorage.getItem("koffit_pin");
+  if (!pin) return;
+  document.getElementById("miPanel").hidden = false;
+  const contar = () => Api.listar(pin).then(r => {
+    if (!r.ok) return;
+    const hoy = new Date().toDateString();
+    const n = r.pedidos.filter(p => p.estado === "nuevo" && new Date(p.fecha).toDateString() === hoy).length;
+    const b = document.getElementById("miPanelN"); b.hidden = !n; b.textContent = n;
+  }).catch(() => {});
+  contar(); setInterval(contar, 30000);
+})();
 // Trae la carta actualizada (la que edita la dueña en el panel)
 Api.carta().then(c => {
   if (!c || !c.length) return;
