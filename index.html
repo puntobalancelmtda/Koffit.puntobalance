@@ -29,6 +29,9 @@ nav button.on{background:var(--verde);color:var(--crema)}
 main{max-width:640px;margin:0 auto;padding:6px 16px}
 section{padding-top:22px;scroll-margin-top:64px}
 h2{font-family:Shrikhand,serif;font-weight:400;color:var(--verde);font-size:26px;margin:0 4px 12px}
+.modos{display:flex;gap:8px;background:#ECE6D6;padding:5px;border-radius:14px;margin-top:6px}
+.modos button{flex:1;border:0;background:transparent;font:800 15px Nunito;color:var(--verde);padding:11px 6px;border-radius:10px}
+.modos button.on{background:var(--verde);color:var(--crema)}
 .foto{width:76px;height:76px;border-radius:12px;object-fit:cover;flex:none;background:#ECE6D6}
 .foto-grande{width:100%;max-height:220px;object-fit:cover;border-radius:16px;margin-bottom:14px}
 .leyenda{display:flex;flex-wrap:wrap;gap:6px 12px;justify-content:center;padding:10px 16px 0;font-size:12px;font-weight:800}
@@ -101,6 +104,7 @@ footer{text-align:center;color:var(--suave);font-size:12px;padding:30px 0 10px;l
 <script>
 const qs = new URLSearchParams(location.search);
 let mesa = qs.get("mesa") || "";
+let modo = mesa ? "mesa" : "retiro"; // "mesa" = comer aquí, "retiro" = para llevar
 const carrito = {}; // clave -> { id, opts:[], n }
 let MENU = (() => { try { return JSON.parse(localStorage.getItem("koffit_carta_cache")) || CARTA; } catch { return CARTA; } })();
 const todos = {};
@@ -110,7 +114,18 @@ if (DEMO) document.getElementById("demo").hidden = false;
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const fmt = formatear;
 
-function pintarMesa(){ document.getElementById("mesaTag").textContent = mesa ? `Mesa ${mesa}` : "Pide desde tu mesa"; }
+function pintarMesa(){ document.getElementById("mesaTag").textContent = qs.get("mesa") ? `Mesa ${qs.get("mesa")}` : "Pide y retira en el café"; }
+function horasRetiro(){
+  const out = [], d = new Date(); d.setSeconds(0, 0);
+  d.setMinutes(Math.ceil((d.getMinutes() + 15) / 5) * 5);
+  out.push(["En 15 minutos aprox.", d.toTimeString().slice(0, 5)]);
+  const r = new Date(d); r.setMinutes(Math.ceil(r.getMinutes() / 15) * 15 + 15);
+  for (let i = 0; i < 12; i++) { out.push([r.toTimeString().slice(0, 5), r.toTimeString().slice(0, 5)]); r.setMinutes(r.getMinutes() + 15); }
+  return out;
+}
+function setModo(m){ modo = m; guardarCampos(); hojaPedido(); }
+let campos = { nombre: "", nota: "", tel: "", hora: "", mesaSel: "" };
+function guardarCampos(){ ["nombre", "nota", "tel", "hora", "mesaSel"].forEach(k => { const e = document.getElementById(k); if (e) campos[k] = e.value; }); }
 
 function render(){
   const nav = document.getElementById("nav"), main = document.getElementById("carta");
@@ -204,28 +219,47 @@ function hojaPedido(){
         <div class="ctrl"><button class="btn-menos" onclick="cambiar('${esc(k)}',-1)">−</button><span class="n">${x.n}</span><button class="btn-add" onclick="cambiar('${esc(k)}',1)">+</button></div>
         <span class="sub">${clp(x.n * todos[x.id].precio)}</span></div>`).join("")}
     <div class="total"><span>Total</span><span>${clp(t)}</span></div>
-    ${qs.get("mesa") ? "" : `<label>¿En qué mesa estás?</label><select id="selMesa"><option value="">Elegir mesa</option>${opcMesas}<option value="Para llevar">Para llevar</option></select>`}
-    <label>Tu nombre (opcional)</label><input id="nombre" maxlength="40" placeholder="Para llamarte cuando esté listo">
-    <label>Comentario (opcional)</label><textarea id="nota" maxlength="200" placeholder="Ej: sin aceitunas, poco hielo…"></textarea>
+    <div class="modos">
+      <button class="${modo === "mesa" ? "on" : ""}" onclick="setModo('mesa')">🍽️ Comer aquí</button>
+      <button class="${modo === "retiro" ? "on" : ""}" onclick="setModo('retiro')">🥡 Para retirar</button>
+    </div>
+    ${modo === "mesa"
+      ? (qs.get("mesa") ? `<p class="aviso" style="margin-top:12px">Te lo llevamos a la <b>mesa ${esc(qs.get("mesa"))}</b></p>`
+        : `<label>¿En qué mesa estás?</label><select id="mesaSel"><option value="">Elegir mesa</option>${Array.from({ length: NUM_MESAS }, (_, i) => `<option ${campos.mesaSel == i + 1 ? "selected" : ""}>${i + 1}</option>`).join("")}</select>`)
+      : `<label>¿A qué hora lo retiras?</label><select id="hora">${horasRetiro().map(([t, v]) => `<option value="${v}" ${campos.hora === v ? "selected" : ""}>${t}</option>`).join("")}</select>
+         <label>Tu teléfono</label><input id="tel" type="tel" inputmode="tel" maxlength="15" placeholder="9 1234 5678" value="${esc(campos.tel)}">`}
+    <label>Tu nombre ${modo === "retiro" ? "" : "(opcional)"}</label><input id="nombre" maxlength="30" placeholder="${modo === "retiro" ? "Para entregarte tu pedido" : "Para llamarte cuando esté listo"}" value="${esc(campos.nombre)}">
+    <label>Comentario (opcional)</label><textarea id="nota" maxlength="200" placeholder="Ej: sin aceitunas, poco hielo…">${esc(campos.nota)}</textarea>
     <button class="enviar" id="btnEnviar" onclick="enviar()">Enviar pedido · ${clp(t)}</button>
-    <p class="aviso">El pago se realiza en caja.</p>`;
+    <p class="aviso">${modo === "retiro" ? "Pagas al retirar en el café." : "El pago se realiza en caja."}</p>`;
 }
 
 async function enviar(){
-  const sel = document.getElementById("selMesa");
-  if (sel) { if (!sel.value) { sel.focus(); sel.style.borderColor = "#c0392b"; return; } mesa = sel.value; }
+  guardarCampos();
+  const marcar = id => { const e = document.getElementById(id); e.style.borderColor = "#c0392b"; e.focus(); };
+  let destino, quien = campos.nombre.trim();
+  if (modo === "mesa") {
+    destino = qs.get("mesa") || campos.mesaSel;
+    if (!destino) return marcar("mesaSel");
+  } else {
+    const tel = campos.tel.replace(/[^\d+]/g, "");
+    if (!quien) return marcar("nombre");
+    if (tel.replace(/\D/g, "").length < 8) return marcar("tel");
+    destino = "Retiro " + campos.hora;
+    quien = `${quien} · ${tel}`.slice(0, 40);
+  }
   const btn = document.getElementById("btnEnviar"); btn.disabled = true; btn.textContent = "Enviando…";
   const { t } = totales();
   const pedido = {
-    mesa, nombre: document.getElementById("nombre").value.trim(), nota: document.getElementById("nota").value.trim(),
+    mesa: destino, nombre: quien, nota: campos.nota.trim(),
     items: Object.values(carrito).map(x => ({ nombre: todos[x.id].nombre, detalle: x.opts.join(" + "), cant: x.n, precio: todos[x.id].precio })), total: t,
   };
   try {
     const r = await Api.enviarPedido(pedido);
     if (!r.ok) throw new Error(r.error || "Error");
-    Object.keys(carrito).forEach(k => delete carrito[k]); render(); barra(); pintarMesa();
+    Object.keys(carrito).forEach(k => delete carrito[k]); render(); barra(); pintarMesa(); campos.nota = "";
     document.getElementById("hoja").innerHTML = `<div class="ok"><div class="check">✓</div><h2>¡Pedido enviado!</h2>
-      <p>Pedido <b>#${r.id}</b> · ${/^\d+$/.test(mesa) ? "Mesa " + mesa : esc(mesa)}<br>Ya lo estamos preparando. Pagas en caja.</p>
+      <p>Pedido <b>#${r.id}</b> · ${modo === "mesa" ? "Mesa " + esc(destino) : "Retiro a las " + esc(campos.hora)}<br>${modo === "mesa" ? "Ya lo estamos preparando. Pagas en caja." : "Te esperamos en el café. Pagas al retirar."}</p>
       <button class="enviar" onclick="cerrar()">Seguir mirando la carta</button></div>`;
   } catch (e) {
     btn.disabled = false; btn.textContent = "Reintentar envío";
