@@ -211,7 +211,7 @@ nav{background:rgba(249,242,231,.92)}
   <div class="hoja" id="hoja"></div>
 </div>
 
-<script src="config.js"></script>
+<script src="config.js?v=20261201d"></script>
 <script>
 const qs = new URLSearchParams(location.search);
 let mesa = qs.get("mesa") || "";
@@ -243,12 +243,21 @@ function foto(i, c, extra = ""){
   return `<div class="ph" ${extra}>${i.foto ? `<img src="${esc(i.foto)}" alt="" loading="lazy">` : `<span class="emo">${esc(c.icono || "🍽️")}</span>`}${i.etiqueta && !extra.includes("mini") ? `<span class="tag">${esc(i.etiqueta)}</span>` : ""}</div>`;
 }
 const nutri = i => { const r = typeof rangoKcal === "function" ? rangoKcal(i) : null;
-  if (r) return `<div class="nutri"><span>🔥 ${r[0] === r[1] ? r[0] : r[0] + "–" + r[1]} kcal aprox.</span><span>según lo que elijas</span></div>`;
+  if (r && r[0] !== r[1]) return `<div class="nutri"><span>🔥 ${r[0]}–${r[1]} kcal aprox.</span><span>según lo que elijas</span></div>`;
+  if (r) { const t = calcular(i, []); return `<div class="nutri"><span>🔥 ${r[0]} kcal aprox.</span><span>💪 ${t ? Math.round(t.p) : "–"} g prot.</span><a href="#" onclick="verDetalle('${i.id}');return false" style="color:var(--verde)">ver detalle</a></div>`; }
   return (i.kcal || i.prot) ? `<div class="nutri">${i.kcal ? `<span>🔥 ${esc(i.kcal)} kcal</span>` : ""}${i.prot ? `<span>💪 ${esc(i.prot)} g proteína</span>` : ""}</div>` : ""; };
 /* ---------- Detalle calórico ---------- */
+const ING = typeof INGREDIENTES !== "undefined" ? INGREDIENTES : {};
+const PORC = typeof PORCION_DEFECTO !== "undefined" ? PORCION_DEFECTO : { verdura: 50, fruta: 75, prote: 50, carbo: 150, otro: 50 };
+const PORC_ING = typeof PORCION_INGREDIENTE !== "undefined" ? PORCION_INGREDIENTE : {};
+const REC = typeof RECETAS !== "undefined" ? RECETAS : {};
+const receta = it => (REC[String(it.nombre || "").trim()] || []).map(x => x.slice());
+const conGramos = o => /\d+\s*g/i.test(o.titulo || "");
+const grPorUno = o => { const gr = gramosGrupo(o), n = o.elegir || 1; return conGramos(o) && n > 1 ? gr / n : gr; };
+const grDe = (o, v) => conGramos(o) ? grPorUno(o) : (PORC_ING[v] || grPorUno(o));
 function gramosGrupo(o){
-  const m = o.titulo.match(/(\d+)\s*g\b/i);
-  return m ? +m[1] : (PORCION_DEFECTO[grupoDeTitulo(o.titulo) || "otro"] || 50);
+  const t = String(o.titulo || ""), m = t.match(/(\d+)\s*g\b/i);
+  return m ? +m[1] : (PORC[(typeof grupoDeTitulo === "function" && grupoDeTitulo(t)) || "otro"] || 50);
 }
 function extrasFijos(i){ // ej. "jugo del día 150 ml" en la descripción
   const m = String(i.desc || "").match(/jugo del d[ií]a\s*\(?(\d+)\s*ml/i);
@@ -256,31 +265,39 @@ function extrasFijos(i){ // ej. "jugo del día 150 ml" en la descripción
 }
 function sumar(lista){ // lista de [nombre, gramos]
   const t = { kcal: 0, p: 0, c: 0, g: 0, faltan: [] }, filas = [];
-  lista.forEach(([n, gr]) => { const v = INGREDIENTES[n];
+  lista.forEach(([n, gr]) => { const v = ING[n];
     if (!v) { t.faltan.push(n); return; }
     const f = gr / 100, r = { n, gr, kcal: v.kcal * f, p: v.p * f, c: v.c * f, g: v.g * f };
     filas.push(r); ["kcal", "p", "c", "g"].forEach(k => t[k] += r[k]); });
   t.filas = filas; return t;
 }
 function calcular(it, eleccionIdx){
-  if (!it.opciones) return null;
-  const lista = [];
-  it.opciones.forEach((o, k) => { const gr = gramosGrupo(o), sel = eleccionIdx[k] || [], n = o.elegir || 1;
-    // si el título trae gramos y se eligen varios (ej. 3 verduras), se reparte; si no, porción por cada uno
-    const porUno = /\d+\s*g/i.test(o.titulo) && n > 1 ? gr / n : gr;
-    sel.forEach(j => lista.push([o.valores[j], porUno])); });
+  const lista = receta(it);
+  if (!it.opciones && !lista.length) return null;
+  (it.opciones || []).forEach((o, k) => (eleccionIdx[k] || []).forEach(j => lista.push([o.valores[j], grDe(o, o.valores[j])])));
   extrasFijos(it).forEach(x => lista.push(x));
   return sumar(lista);
 }
 function rangoKcal(it){
   if (it.kcal) return null;
-  if (!it.opciones || !it.opciones.every(o => o.valores.every(v => INGREDIENTES[v]))) return null;
+  const rec = receta(it), ops = Array.isArray(it.opciones) ? it.opciones : [];
+  if (!rec.length && !ops.length) return null;
+  if (!rec.every(([n]) => ING[n])) return null;
+  if (!ops.every(o => Array.isArray(o.valores) && o.valores.length && o.valores.every(v => ING[v]))) return null;
   let min = 0, max = 0;
-  it.opciones.forEach(o => { const gr = gramosGrupo(o), n = o.elegir || 1, porUno = /\d+\s*g/i.test(o.titulo) && n > 1 ? gr / n : gr;
-    const ks = o.valores.map(v => INGREDIENTES[v].kcal * porUno / 100).sort((a, b) => a - b);
+  rec.concat(extrasFijos(it)).forEach(([n, gr]) => { const v = ING[n]; if (v) { min += v.kcal * gr / 100; max += v.kcal * gr / 100; } });
+  ops.forEach(o => { const n = o.elegir || 1;
+    const ks = o.valores.map(v => ING[v].kcal * grDe(o, v) / 100).sort((a, b) => a - b);
     min += ks.slice(0, n).reduce((a, b) => a + b, 0); max += ks.slice(-n).reduce((a, b) => a + b, 0); });
-  extrasFijos(it).forEach(([n, gr]) => { const v = INGREDIENTES[n]; if (v) { min += v.kcal * gr / 100; max += v.kcal * gr / 100; } });
   return [Math.round(min / 10) * 10, Math.round(max / 10) * 10];
+}
+function verDetalle(id){
+  const it = todos[id], t = calcular(it, []);
+  const h = document.getElementById("hoja"); h.dataset.modo = "detalle";
+  h.innerHTML = `${it.foto ? `<img class="foto-grande" src="${esc(it.foto)}" alt="">` : ""}<h2>${esc(it.nombre)}</h2>
+    ${it.desc ? `<p style="color:var(--suave)">${fmt(it.desc)}</p>` : ""}${cajaNutri(t, !t.faltan.length)}
+    <button class="enviar" onclick="${it.opciones ? `elegir('${id}')` : `cambiar('${id}',1);cerrar()`}">Agregar · ${clp(it.precio)}</button>`;
+  document.getElementById("modal").classList.add("abierta");
 }
 function cajaNutri(t, completo){
   if (!t || !t.filas.length) return `<div class="cal vacio">🔥 Elige tus ingredientes para ver el detalle calórico</div>`;
@@ -303,8 +320,8 @@ function render(){
   document.getElementById("destRow").innerHTML = dest.map(([i, c]) => `
     <div class="dcard" onclick="${i.opciones ? `elegir('${i.id}')` : `cambiar('${i.id}',1)`}">${foto(i, c)}
       <div class="tx"><b>${esc(i.nombre)}</b><span>${clp(i.precio)}</span></div></div>`).join("");
-  MENU.forEach((c, k) => {
-    const items = c.items.filter(i => i.disponible !== false);
+  MENU.forEach((c, k) => { try {
+    const items = (c.items || []).filter(i => i.disponible !== false);
     if (!items.length) return;
     const b = document.createElement("button"); b.textContent = `${c.icono} ${c.cat}`; b.dataset.k = k;
     b.onclick = () => document.getElementById("cat" + k).scrollIntoView({ behavior: "smooth" });
@@ -323,7 +340,7 @@ function render(){
           <div class="ctrl" id="ctrl-${i.id}"></div>
         </div>`).join("")}</div>`);
     main.appendChild(s);
-  });
+  } catch (e) { console.error("Error mostrando la categoría", c && c.cat, e); } });
   Object.keys(todos).forEach(pintarCtrl);
   espiarScroll();
 }
@@ -377,7 +394,7 @@ function elegir(id){
   h.innerHTML = `${it.foto ? `<img class="foto-grande" src="${esc(it.foto)}" alt="">` : ""}<h2>${esc(it.nombre)}</h2><p style="color:var(--suave)">${it.desc ? fmt(it.desc) + " · " : ""}<b style="color:var(--cafe)">${clp(it.precio)}</b></p>
     ${it.opciones.map((o, k) => `<div class="opc"><h4 style="color:${(GRUPOS[grupoDeTitulo(o.titulo)] || {}).color || "var(--verde)"}">${esc(o.titulo)}</h4><div class="chips" id="op${k}">${o.valores.map((v, j) =>
       `<button onclick="marcar(${k},${j})">${esc(v)}</button>`).join("")}</div></div>`).join("")}
-    <div id="calBox">${rangoKcal(it) || it.opciones.some(o => o.valores.some(v => INGREDIENTES[v])) ? cajaNutri(null) : ""}</div>
+    <div id="calBox">${rangoKcal(it) || receta(it).length || it.opciones.some(o => (o.valores || []).some(v => ING[v])) ? cajaNutri(receta(it).length ? calcular(it, eleccion) : null, false) : ""}</div>
     <button class="enviar" id="btnOpc" disabled onclick="agregarConOpc('${id}')">Falta: ${esc(it.opciones[0].titulo)}</button>`;
   document.getElementById("modal").classList.add("abierta");
 }
@@ -485,7 +502,8 @@ function espiarScroll(){
 
 document.getElementById("leyenda").innerHTML = Object.values(GRUPOS).map(g => `<span style="color:${g.color}"><i style="background:${g.color}"></i>${g.nombre}</span>`).join("");
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
-pintarInfo(); pintarMesa(); render(); barra();
+try { pintarInfo(); } catch (e) { console.error(e); }
+pintarMesa(); render(); barra();
 // Si en este celular ya se entró al panel (la dueña), mostrar acceso directo con pedidos nuevos
 (function(){
   const pin = localStorage.getItem("koffit_pin");

@@ -69,10 +69,18 @@ td input{width:90px;border:1.5px solid #d8d0bc;border-radius:8px;padding:6px 8px
 .neg{color:var(--rojo)}.pos{color:var(--salvia)}
 .guardar{margin-top:14px;border:0;background:var(--verde);color:var(--crema);border-radius:12px;padding:12px 18px;font:800 15px Nunito}
 .link-planilla{display:inline-block;margin-left:12px;color:var(--cafe);font-weight:800}
+/* Buscador */
+.buscador{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:10px 16px 0}
+.buscador input{flex:1;min-width:220px;border:1.5px solid #e0d8c4;border-radius:99px;padding:11px 16px;font:700 15px Nunito;background:#fff}
+.chips-f{display:flex;gap:6px}
+.chips-f button{border:1.5px solid #e0d8c4;background:#fff;color:var(--verde);font:800 13px Nunito;padding:8px 13px;border-radius:99px;cursor:pointer}
+.chips-f button.on{background:var(--verde);border-color:var(--verde);color:var(--crema)}
+.sin-res{grid-column:1/-1;text-align:center;color:var(--suave);padding:30px;font-weight:700}
 /* Editor */
 #editor{padding:14px 16px 80px;max-width:960px;margin:0 auto}
 .ed-barra{position:sticky;top:62px;z-index:2;background:var(--crema);display:flex;align-items:center;gap:14px;padding:8px 0;flex-wrap:wrap}
 .ed-barra .guardar{margin:0}
+.q-carta{flex:1;min-width:200px;border:1.5px solid #e0d8c4!important;border-radius:99px!important;padding:10px 14px!important;font:700 14px Nunito!important;background:#fff}
 #edEstado{font-weight:700;color:var(--suave);font-size:14px}
 .ed-ayuda{font-size:13px;color:var(--suave);margin:6px 0 4px;line-height:1.5}
 .ed-cab{display:flex;gap:8px;align-items:center}
@@ -133,6 +141,10 @@ td input{width:90px;border:1.5px solid #d8d0bc;border-radius:8px;padding:6px 8px
   </header>
   <section id="vistaPedidos">
     <div class="tabs" id="tabs"></div>
+    <div class="buscador">
+      <input id="qPed" type="search" placeholder="🔍 Buscar por mesa, nombre, teléfono o producto" oninput="pintar()">
+      <div class="chips-f" id="fTipo"></div>
+    </div>
     <div id="lista"></div>
   </section>
   <section id="editor" hidden></section>
@@ -142,7 +154,7 @@ td input{width:90px;border:1.5px solid #d8d0bc;border-radius:8px;padding:6px 8px
   </section>
 </div>
 
-<script src="config.js"></script>
+<script src="config.js?v=20261201d"></script>
 <script>
 let PIN = localStorage.getItem("koffit_pin") || "", filtro = "nuevo", pedidos = [], vistos = null, audio, periodo = "hoy", repData = null;
 const ESTADOS = { nuevo: "Nuevos", preparando: "En preparación", entregado: "Entregados" };
@@ -220,14 +232,29 @@ function sonar(){
     g.gain.setValueAtTime(.25, audio.currentTime + t); g.gain.exponentialRampToValueAtTime(.001, audio.currentTime + t + .15); o.start(audio.currentTime + t); o.stop(audio.currentTime + t + .16); });
   if (navigator.vibrate) navigator.vibrate([200, 100, 200]);
 }
+let tipoF = "todos";
+const TIPOS = { todos: "Todos", mesa: "🍽️ Mesa", retiro: "🥡 Retiro" };
+const sinTilde = s => String(s ?? "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+function coincide(p){
+  const esRetiro = /^retiro/i.test(p.mesa);
+  if (tipoF === "mesa" && esRetiro) return false;
+  if (tipoF === "retiro" && !esRetiro) return false;
+  const q = sinTilde((document.getElementById("qPed") || {}).value || "").trim();
+  if (!q) return true;
+  const items = typeof p.items === "string" ? JSON.parse(p.items) : p.items;
+  const texto = sinTilde([p.id, "#" + p.id, p.mesa, "mesa " + p.mesa, p.nombre, p.nota, ...items.map(i => i.nombre + " " + (i.detalle || ""))].join(" "));
+  return q.split(/\s+/).every(w => texto.includes(w));
+}
 function pintar(){
+  document.getElementById("fTipo").innerHTML = Object.entries(TIPOS).map(([k, v]) => `<button class="${k === tipoF ? "on" : ""}" onclick="tipoF='${k}';pintar()">${v}</button>`).join("");
   document.getElementById("tabs").innerHTML = Object.entries(ESTADOS).map(([k, v]) => {
-    const n = pedidos.filter(p => p.estado === k).length;
+    const n = pedidos.filter(p => p.estado === k && coincide(p)).length;
     return `<button class="${k === filtro ? "on" : ""}" onclick="filtro='${k}';pintar()">${v}${n && k !== "entregado" ? `<span class="b">${n}</span>` : ""}</button>`;
   }).join("");
-  const l = pedidos.filter(p => p.estado === filtro);
+  const l = pedidos.filter(p => p.estado === filtro && coincide(p));
+  const filtrando = (document.getElementById("qPed").value || "").trim() || tipoF !== "todos";
   document.getElementById("lista").innerHTML = !l.length
-    ? `<div class="vacio">${filtro === "nuevo" ? "Sin pedidos nuevos por ahora ☕" : "Nada por aquí"}</div>`
+    ? (filtrando ? `<div class="sin-res">No hay pedidos que coincidan con la búsqueda</div>` : `<div class="vacio">${filtro === "nuevo" ? "Sin pedidos nuevos por ahora ☕" : "Nada por aquí"}</div>`)
     : l.map(tarjeta).join("");
 }
 function tarjeta(p){
@@ -406,7 +433,11 @@ function pintarEditor(){
   const q = v => esc(v ?? "");
   document.getElementById("editor").innerHTML = `
   <div class="ed-barra"><button class="guardar" onclick="guardarCarta(this)">Guardar carta</button><span id="edEstado">${sucio ? "Cambios sin guardar" : "Todo guardado"}</span>
-    <a href="./" target="_blank" class="link-planilla">Ver carta ↗</a></div>
+    <a href="./" target="_blank" class="link-planilla">Ver carta ↗</a>
+    <input id="qCarta" type="search" class="q-carta" placeholder="🔍 Buscar producto o categoría" oninput="filtrarEditor()" value="${q(window._qCarta || "")}">
+    <select class="q-carta" style="flex:0 0 auto;min-width:0;width:auto" onchange="window._fCarta=this.value;filtrarEditor()">
+      ${[["todos", "Todos"], ["agotados", "No disponibles"], ["sinfoto", "Sin foto"], ["etiqueta", "Con etiqueta"]].map(([v, t]) => `<option value="${v}" ${window._fCarta === v ? "selected" : ""}>${t}</option>`).join("")}
+    </select></div>
   <p class="ed-ayuda">Colores por grupo: ${Object.entries(GRUPOS).map(([k, g]) => `<b style="color:${g.color}">{${k}:texto}</b> ${g.nombre.toLowerCase()}`).join(" · ")}. Ej: <i>{prote:1 porción de proteína}</i>. También <b>**texto**</b> en café y <b>++texto++</b> en verde. En opciones, una línea por elección: <i>Fruta (75 g): Maracuyá, Manzana, Naranja</i>. Si el título dice <i>(elige 3)</i>, el cliente elige 3. Los productos con <b>etiqueta</b> (ej. "Más pedido", "Nuevo") salen en <b>Destacados</b>.</p>
   ${ed.map((c, k) => `
     <div class="bloque ed-cat" data-cat="${k}">
@@ -417,7 +448,7 @@ function pintarEditor(){
       </div>
       <input class="ed-desc" value="${q(c.desc)}" placeholder="Descripción de la categoría (opcional)" oninput="setv(${k},null,'desc',this.value)">
       ${c.items.map((i, j) => `
-        <div class="ed-item ${i.disponible === false ? "agotado" : ""}">
+        <div class="ed-item ${i.disponible === false ? "agotado" : ""}" data-k="${k}" data-j="${j}">
           <div class="ed-foto" id="ft-${k}-${j}">
             ${i.foto ? `<img src="${q(i.foto)}" alt=""><button class="mini" onclick="quitarFoto(${k},${j})">Quitar</button>` : `<span>Sin foto</span>`}
             <label class="mini">${i.foto ? "Cambiar" : "Subir foto"}<input type="file" accept="image/*" hidden onchange="subir(${k},${j},this)"></label>
@@ -439,6 +470,22 @@ function pintarEditor(){
       <button class="ed-add" onclick="nuevoProd(${k})">+ Agregar producto</button>
     </div>`).join("")}
   <button class="ed-add grande" onclick="nuevaCat()">+ Agregar categoría</button>`;
+  filtrarEditor();
+}
+function filtrarEditor(){
+  const qq = sinTilde(window._qCarta = (document.getElementById("qCarta") || {}).value || "").trim(), f = window._fCarta || "todos";
+  document.querySelectorAll("#editor .ed-cat").forEach(cat => {
+    const k = +cat.dataset.cat, catOk = qq && sinTilde(ed[k].cat).includes(qq);
+    let visibles = 0;
+    cat.querySelectorAll(".ed-item").forEach(el => {
+      const i = ed[k].items[+el.dataset.j]; if (!i) return;
+      const txt = sinTilde([i.nombre, i.desc, i.etiqueta].join(" "));
+      const okQ = !qq || catOk || txt.includes(qq);
+      const okF = f === "todos" || (f === "agotados" && i.disponible === false) || (f === "sinfoto" && !i.foto) || (f === "etiqueta" && i.etiqueta);
+      el.style.display = okQ && okF ? "" : "none"; if (okQ && okF) visibles++;
+    });
+    cat.style.display = visibles || (catOk && f === "todos") || (!qq && f === "todos") ? "" : "none";
+  });
 }
 async function guardarCarta(btn){
   for (const c of ed) for (const i of c.items) if (!i.nombre.trim()) { alert(`Hay un producto sin nombre en "${c.cat}".`); return; }

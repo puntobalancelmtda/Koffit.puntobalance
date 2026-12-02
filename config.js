@@ -120,7 +120,7 @@ function formatear(s){
 }
 // Color automático para títulos de opciones (Proteína, Verduras, Fruta, Carbohidrato…)
 function grupoDeTitulo(t){
-  t = t.toLowerCase();
+  t = String(t || "").toLowerCase();
   if (/prote/.test(t)) return "prote"; if (/carbo/.test(t)) return "carbo"; if (/verdura|vegetal/.test(t)) return "verdura";
   if (/fruta/.test(t)) return "fruta"; if (/l[aá]cteo/.test(t)) return "lacteo"; return null;
 }
@@ -164,8 +164,37 @@ const INGREDIENTES = {
   "Frutos rojos": { kcal: 50, p: 0.8, c: 12, g: 0.3 },
   "Manzana": { kcal: 52, p: 0.3, c: 14, g: 0.2 },
   "Naranja": { kcal: 47, p: 0.9, c: 12, g: 0.1 },
+  // Panes
+  "Pan molde integral": { kcal: 250, p: 12, c: 42, g: 3.5 },
+  "Pan molde blanco": { kcal: 266, p: 8.9, c: 49, g: 3.3 },
+  "Fajitas": { kcal: 300, p: 8, c: 50, g: 7.5 },
+  // Ingredientes de sándwich
+  "Mayonesa Kraft": { kcal: 700, p: 1, c: 0.6, g: 77 },
+  "Hojas verdes": { kcal: 17, p: 1.4, c: 3, g: 0.2 },
+  "Queso granulado": { kcal: 300, p: 22, c: 2.2, g: 22 },
+  "Albahaca": { kcal: 23, p: 3.2, c: 2.7, g: 0.6 },
+  "Jamón": { kcal: 130, p: 18, c: 2, g: 5.5 },
+  "Jamón serrano": { kcal: 240, p: 31, c: 0.5, g: 13 },
+  "Aceitunas": { kcal: 130, p: 1, c: 4, g: 13 },
+  "Hummus": { kcal: 166, p: 7.9, c: 14, g: 9.6 },
+  "Palta": { kcal: 160, p: 2, c: 8.5, g: 14.7 },
+  "Pesto": { kcal: 430, p: 5, c: 6, g: 43 },
+  "Semillas de sésamo": { kcal: 573, p: 17.7, c: 23, g: 49.7 },
+  "Mantequilla": { kcal: 717, p: 0.9, c: 0.1, g: 81 },
+  "Cebolla salteada": { kcal: 70, p: 1.1, c: 9, g: 3.5 },
   // Otros
   "Jugo del día": { kcal: 45, p: 0.5, c: 11, g: 0.1 },
+};
+// Gramos por unidad de un ingrediente cuando se elige como opción (ej. el pan)
+const PORCION_INGREDIENTE = { "Pan molde integral": 60, "Pan molde blanco": 60, "Fajitas": 40 };
+// Recetas fijas por producto (ingredientes que siempre lleva, en gramos). El nombre debe ser igual al de la carta.
+// Porciones estándar: ajústalas con los gramos reales que usa la dueña.
+const RECETAS = {
+  "Proteico":   [["Mayonesa Kraft", 15], ["Pollo", 80], ["Hojas verdes", 20], ["Queso granulado", 30]],
+  "Napolitano": [["Tomate", 40], ["Albahaca", 3], ["Jamón", 40], ["Queso granulado", 30], ["Aceitunas", 15]],
+  "Veggie":     [["Hummus", 40], ["Palta", 50], ["Pesto", 15], ["Semillas de sésamo", 5]],
+  "Surtido":    [["Jamón serrano", 40], ["Queso granulado", 30], ["Champiñones", 40], ["Mantequilla", 5], ["Aceitunas", 15]],
+  "Recovery":   [["Pan molde blanco", 60], ["Mayonesa Kraft", 15], ["Carne roja", 100], ["Cebolla salteada", 30], ["Champiñones", 30], ["Queso granulado", 30]],
 };
 // Gramos por porción cuando el título de la opción no los dice (ej. "Verduras (elige 3)")
 const PORCION_DEFECTO = { verdura: 50, fruta: 75, prote: 50, carbo: 150, otro: 50 };
