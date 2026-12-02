@@ -199,6 +199,20 @@ const RECETAS = {
 // Gramos por porción cuando el título de la opción no los dice (ej. "Verduras (elige 3)")
 const PORCION_DEFECTO = { verdura: 50, fruta: 75, prote: 50, carbo: 150, otro: 50 };
 
+// ===================== PROMOCIONES (lógica compartida) =====================
+const hoyStr = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
+const promoVigente = p => p.activa !== false && (!p.desde || hoyStr() >= p.desde) && (!p.hasta || hoyStr() <= p.hasta);
+// items: [{nombre, cant, precio}], cats: {nombreProducto: categoría}
+function calcDescuento(promo, items, cats){
+  if (!promo) return 0;
+  const base = items.reduce((a, i) => a + (!promo.cat || cats[i.nombre] === promo.cat ? i.cant * i.precio : 0), 0);
+  const total = items.reduce((a, i) => a + i.cant * i.precio, 0);
+  if (!base || (promo.minimo && total < Number(promo.minimo))) return 0;
+  const d = promo.tipo === "$" ? Number(promo.valor) || 0 : Math.round(base * (Number(promo.valor) || 0) / 100);
+  return Math.min(base, Math.max(0, d));
+}
+const textoDescuento = p => p.tipo === "$" ? `$${Number(p.valor || 0).toLocaleString("es-CL")} de descuento` : `${p.valor || 0}% de descuento`;
+
 // ===================== API compartida (no tocar) =====================
 const DEMO = !API_URL;
 const clp = n => "$" + Math.round(n).toLocaleString("es-CL");
@@ -208,9 +222,13 @@ const Api = {
     if (DEMO) {
       const all = JSON.parse(localStorage.getItem("koffit_pedidos") || "[]");
       const id = (all.length ? Math.max(...all.map(x => x.id)) : 0) + 1;
-      all.push({ ...p, id, fecha: new Date().toISOString(), estado: "nuevo" });
+      const pr = p.codigo ? JSON.parse(localStorage.getItem("koffit_promos") || "[]").find(x => x.codigo && x.codigo.toUpperCase() === p.codigo.toUpperCase() && promoVigente(x)) : null;
+      const descuento = pr ? calcDescuento(pr, p.items, p._cats || {}) : 0;
+      const total = p.items.reduce((a, i) => a + i.cant * i.precio, 0) - descuento;
+      const { _cats, ...limpio } = p;
+      all.push({ ...limpio, id, total, descuento, codigo: descuento ? pr.codigo.toUpperCase() : "", fecha: new Date().toISOString(), estado: "nuevo" });
       localStorage.setItem("koffit_pedidos", JSON.stringify(all));
-      return { ok: true, id };
+      return { ok: true, id, total, descuento };
     }
     const r = await fetch(API_URL, { method: "POST", body: JSON.stringify({ action: "pedido", ...p }) });
     return r.json();
@@ -236,6 +254,24 @@ const Api = {
       return { ok: true };
     }
     const r = await fetch(API_URL, { method: "POST", body: JSON.stringify({ action: "costos", pin, costos }) });
+    return r.json();
+  },
+  async promos(pin) {
+    if (DEMO) { const l = JSON.parse(localStorage.getItem("koffit_promos") || "[]"); return pin ? l : l.filter(promoVigente); }
+    const r = await (await fetch(`${API_URL}?action=promos${pin ? "&pin=" + encodeURIComponent(pin) : ""}`)).json();
+    return r.ok ? r.promos : [];
+  },
+  async guardarPromos(pin, promos) {
+    if (DEMO) { localStorage.setItem("koffit_promos", JSON.stringify(promos)); return { ok: true }; }
+    const r = await fetch(API_URL, { method: "POST", body: JSON.stringify({ action: "guardarPromos", pin, promos }) });
+    return r.json();
+  },
+  async validar(codigo) {
+    if (DEMO) {
+      const p = JSON.parse(localStorage.getItem("koffit_promos") || "[]").find(x => x.codigo && x.codigo.toUpperCase() === codigo.trim().toUpperCase() && promoVigente(x));
+      return p ? { ok: true, promo: p } : { ok: false, error: "Código no válido o vencido" };
+    }
+    const r = await fetch(`${API_URL}?action=validar&codigo=${encodeURIComponent(codigo)}`);
     return r.json();
   },
   async carta() {

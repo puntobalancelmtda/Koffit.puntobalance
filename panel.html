@@ -108,6 +108,26 @@ td input{width:90px;border:1.5px solid #d8d0bc;border-radius:8px;padding:6px 8px
 .ed-add{margin-top:12px;border:1.5px dashed var(--salvia);background:transparent;color:var(--verde);font:800 14px Nunito;padding:10px 14px;border-radius:12px;cursor:pointer}
 .ed-add.grande{width:100%;margin-top:16px;padding:16px}
 @media(max-width:560px){.ed-item{flex-direction:column}.ed-foto{flex-direction:row;width:auto}.ed-foto img,.ed-foto>span{width:72px;height:72px}}
+[hidden]{display:none!important}
+/* Promos */
+#promosV{padding:14px 16px 80px;max-width:1000px;margin:0 auto}
+.pro-item{display:flex;gap:16px}
+.pro-img{width:170px;flex:none;display:flex;flex-direction:column;gap:6px;align-items:stretch;text-align:center}
+.pro-img img{width:170px;aspect-ratio:4/5;object-fit:cover;border-radius:14px;box-shadow:0 4px 12px rgba(0,0,0,.12)}
+.pro-img>span{aspect-ratio:4/5;border:2px dashed #d8d0bc;border-radius:14px;display:grid;place-items:center;color:var(--suave);font-weight:700;font-size:13px}
+.pro-img .mini{text-decoration:none;text-align:center;display:block}
+.pro-estado{color:#fff;font:800 12px Nunito;padding:5px 10px;border-radius:99px}
+.lbl{display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:800;color:var(--suave)}
+#promosV input,#promosV textarea,#promosV select,.gen-box input,.gen-box select{border:1.5px solid #e0d8c4;border-radius:10px;padding:9px 10px;font:600 15px Nunito;background:#fff;color:#2A2A22}
+#promosV textarea{resize:vertical;width:100%}
+#promosV .ed-campos>input{width:100%}
+.gen-modal{position:fixed;inset:0;z-index:20;background:rgba(20,25,12,.6);display:grid;place-items:center;padding:16px;overflow:auto}
+.gen-box{background:var(--crema);border-radius:22px;padding:18px;display:flex;gap:18px;max-width:900px;width:100%;flex-wrap:wrap}
+.gen-prev{flex:1 1 300px;display:grid;place-items:center}
+.gen-prev canvas{width:100%;max-width:360px;aspect-ratio:4/5;border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+.gen-ctrl{flex:1 1 300px;display:flex;flex-direction:column;gap:10px}
+.gen-ctrl input[type=color]{width:70px;height:42px;padding:3px}
+@media(max-width:620px){.pro-item{flex-direction:column}.pro-img{width:auto;flex-direction:row;flex-wrap:wrap}.pro-img img,.pro-img>span{width:110px}}
 /* Login */
 #login{max-width:340px;margin:16vh auto 0;text-align:center;padding:20px}
 #login img{width:180px;margin-bottom:20px}
@@ -132,7 +152,7 @@ td input{width:90px;border:1.5px solid #d8d0bc;border-radius:8px;padding:6px 8px
 <div id="app" hidden>
   <header>
     <img src="logo-crema.png" alt="Kóffit">
-    <div class="vistas"><button id="vPed" class="on" onclick="vista('pedidos')">Pedidos</button><button id="vRep" onclick="vista('reportes')">Reportes</button><button id="vCar" onclick="vista('carta')">Carta</button></div>
+    <div class="vistas"><button id="vPed" class="on" onclick="vista('pedidos')">Pedidos</button><button id="vRep" onclick="vista('reportes')">Reportes</button><button id="vCar" onclick="vista('carta')">Carta</button><button id="vPro" onclick="vista('promos')">Promos</button></div>
     <button class="btn-noti" id="btnInstalar" hidden onclick="instalar()">📲 Instalar app</button>
     <button class="btn-noti" id="btnNoti" hidden onclick="activarNoti()">🔔 Activar notificaciones</button>
     <span class="estado" id="est">Conectando…</span>
@@ -148,13 +168,15 @@ td input{width:90px;border:1.5px solid #d8d0bc;border-radius:8px;padding:6px 8px
     <div id="lista"></div>
   </section>
   <section id="editor" hidden></section>
+  <section id="promosV" hidden></section>
+  <div id="genModal" class="gen-modal" hidden></div>
   <section id="reportes" hidden>
     <div class="tabs" id="periodos" style="padding:0"></div>
     <div id="rep"></div>
   </section>
 </div>
 
-<script src="config.js?v=20261201d"></script>
+<script src="config.js?v=20261202a"></script>
 <script>
 let PIN = localStorage.getItem("koffit_pin") || "", filtro = "nuevo", pedidos = [], vistos = null, audio, periodo = "hoy", repData = null;
 const ESTADOS = { nuevo: "Nuevos", preparando: "En preparación", entregado: "Entregados" };
@@ -202,9 +224,14 @@ async function notificar(p, titulo, cuerpo){
 function vista(v){
   if (v !== "carta" && sucio && !confirm("Tienes cambios sin guardar en la carta. ¿Salir igual?")) return;
   if (v !== "carta") sucio = false;
+  if (v !== "promos" && proSucio && !confirm("Tienes cambios sin guardar en las promociones. ¿Salir igual?")) return;
+  if (v !== "promos") proSucio = false;
   document.getElementById("vistaPedidos").hidden = v !== "pedidos";
   document.getElementById("reportes").hidden = v !== "reportes";
   document.getElementById("editor").hidden = v !== "carta";
+  document.getElementById("promosV").hidden = v !== "promos";
+  document.getElementById("vPro").classList.toggle("on", v === "promos");
+  if (v === "promos") abrirPromos();
   document.getElementById("vPed").classList.toggle("on", v === "pedidos");
   document.getElementById("vRep").classList.toggle("on", v === "reportes");
   document.getElementById("vCar").classList.toggle("on", v === "carta");
@@ -267,6 +294,7 @@ function tarjeta(p){
     ${p.nombre ? `<div class="quien">${esc(p.nombre)}</div>` : ""}
     <ul>${items.map(i => `<li><b>${i.cant}×</b><span>${esc(i.nombre)}${i.detalle ? `<small style="display:block;color:var(--cafe);font-weight:700">${esc(i.detalle)}</small>` : ""}</span></li>`).join("")}</ul>
     ${p.nota ? `<div class="nota">📝 ${esc(p.nota)}</div>` : ""}
+    ${p.descuento ? `<div class="nota" style="background:#E7F2DF">🏷️ ${esc(p.codigo)} · −${clp(p.descuento)}</div>` : ""}
     <div class="pie"><span class="total">${clp(p.total)}</span>${sig ? `<button class="accion ${sig[2]}" onclick="mover(${p.id},'${sig[0]}')">${sig[1]}</button>` : ""}</div>
   </div>`;
 }
@@ -366,6 +394,205 @@ async function guardarCostos(btn){
   if (r.ok) { Object.assign(repData.costos, costos); setTimeout(pintarReporte, 700); }
 }
 
+
+
+/* ---------- Promociones ---------- */
+let promos = [], proSucio = false;
+const ymd = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+const addDias = (d, n) => { const x = new Date(d); x.setDate(x.getDate() + n); return x; };
+const nDomingo = (y, m, n) => { const d = new Date(y, m, 1); d.setDate(1 + ((7 - d.getDay()) % 7) + (n - 1) * 7); return d; };
+const ultViernes = (y, m) => { const d = new Date(y, m + 1, 0); d.setDate(d.getDate() - ((d.getDay() + 2) % 7)); return d; };
+// Fechas importantes en Chile: fecha(y) devuelve el día; antes/despues = días de vigencia sugeridos
+const PRESETS = {
+  koffit:      { nombre: "Kóffit (genérica)", titulo: "Promo de la semana", sub: "Tu break saludable con descuento", c1: "#2E3B1B", c2: "#7F955C", tx: "#F6F1E7", emo: "🌿☕🥗", cod: "KOFFIT10", fecha: null },
+  anonuevo:    { nombre: "Año Nuevo (1 ene)", titulo: "¡Feliz Año Nuevo!", sub: "Parte el año con energía", c1: "#1B1B3A", c2: "#4A2C8D", tx: "#F5D76E", emo: "🎆🥂✨", cod: "AÑO2027", fecha: y => new Date(y, 0, 1), antes: 0, despues: 7 },
+  sanvalentin: { nombre: "San Valentín (14 feb)", titulo: "Celebra el amor", sub: "Para compartir con quien quieras", c1: "#AD1457", c2: "#F06292", tx: "#FFFFFF", emo: "💘🍓💕", cod: "AMOR14", fecha: y => new Date(y, 1, 14), antes: 3, despues: 0 },
+  clases:      { nombre: "Vuelta a clases (mar)", titulo: "Vuelta a clases", sub: "Recarga energía para la semana", c1: "#1565C0", c2: "#42A5F5", tx: "#FFFFFF", emo: "📚🎒✏️", cod: "MARZO10", fecha: y => new Date(y, 2, 1), antes: 0, despues: 14 },
+  mujer:       { nombre: "Día de la Mujer (8 mar)", titulo: "Día de la Mujer", sub: "Un regalo para ti", c1: "#6A1B9A", c2: "#BA68C8", tx: "#FFFFFF", emo: "💜🌷✨", cod: "MUJER8", fecha: y => new Date(y, 2, 8), antes: 0, despues: 0 },
+  madre:       { nombre: "Día de la Mamá (2º dom. mayo)", titulo: "Día de la Mamá", sub: "Consiente a mamá con algo rico", c1: "#F8BBD0", c2: "#F48FB1", tx: "#6E1F3D", emo: "🌸💐💗", cod: "MAMA15", fecha: y => nDomingo(y, 4, 2), antes: 4, despues: 0 },
+  padre:       { nombre: "Día del Papá (3er dom. junio)", titulo: "Día del Papá", sub: "Para el papá más fit", c1: "#1E3A5F", c2: "#3E6E9E", tx: "#FFFFFF", emo: "💪👔🏋️", cod: "PAPA15", fecha: y => nDomingo(y, 5, 3), antes: 4, despues: 0 },
+  invierno:    { nombre: "Invierno (julio)", titulo: "Promo de invierno", sub: "Algo calentito para el frío", c1: "#37474F", c2: "#78909C", tx: "#FFFFFF", emo: "☕❄️🧣", cod: "INVIERNO", fecha: y => new Date(y, 6, 1), antes: 0, despues: 30 },
+  patrias:     { nombre: "Fiestas Patrias (18 sep)", titulo: "¡Felices Fiestas Patrias!", sub: "Celebra a lo chileno y saludable", c1: "#0039A6", c2: "#D52B1E", tx: "#FFFFFF", emo: "🇨🇱🎉🪁", cod: "PATRIAS18", fecha: y => new Date(y, 8, 18), antes: 3, despues: 1 },
+  halloween:   { nombre: "Halloween (31 oct)", titulo: "Halloween", sub: "Dulce o truco... ¡pero fit!", c1: "#1C1C1C", c2: "#E65100", tx: "#FFB74D", emo: "🎃🦇👻", cod: "BOO31", fecha: y => new Date(y, 9, 31), antes: 2, despues: 0 },
+  black:       { nombre: "Black Friday (fin nov)", titulo: "Black Friday", sub: "Los mejores precios del año", c1: "#000000", c2: "#2B2B2B", tx: "#F5D76E", emo: "🖤🛍️⚡", cod: "BLACK20", fecha: y => ultViernes(y, 10), antes: 0, despues: 3 },
+  navidad:     { nombre: "Navidad (25 dic)", titulo: "¡Feliz Navidad!", sub: "Regala algo saludable", c1: "#1B5E20", c2: "#B71C1C", tx: "#FFFFFF", emo: "🎄🎁⭐", cod: "NAVIDAD15", fecha: y => new Date(y, 11, 25), antes: 5, despues: 0 },
+};
+function proximaFecha(pr){
+  if (!pr.fecha) return null;
+  const hoy = new Date(); hoy.setHours(0, 0, 0, 0);
+  let f = pr.fecha(hoy.getFullYear());
+  if (addDias(f, pr.despues || 0) < hoy) f = pr.fecha(hoy.getFullYear() + 1);
+  return { desde: ymd(addDias(f, -(pr.antes || 0))), hasta: ymd(addDias(f, pr.despues || 0)) };
+}
+async function abrirPromos(){
+  document.getElementById("promosV").innerHTML = `<div class="vacio">Cargando promociones…</div>`;
+  promos = await Api.promos(PIN).catch(() => []) || []; proSucio = false; pintarPromosEd();
+}
+const marcarPro = () => { proSucio = true; const e = document.getElementById("proEstado"); if (e) e.textContent = "Cambios sin guardar"; };
+function setP(k, campo, v){ const p = promos[k];
+  if (["valor", "minimo"].includes(campo)) { v = Math.max(0, Number(v) || 0); if (!v) { delete p[campo]; marcarPro(); return; } }
+  if (campo === "codigo") v = v.toUpperCase().replace(/\s+/g, "");
+  if (v === "" || v === false && campo !== "activa") delete p[campo]; else p[campo] = v; marcarPro(); }
+function nuevaPromo(clave){
+  const pr = PRESETS[clave || "koffit"], f = proximaFecha(pr) || { desde: ymd(new Date()), hasta: ymd(addDias(new Date(), 7)) };
+  promos.unshift({ id: "pr" + Date.now().toString(36), titulo: pr.titulo, texto: pr.sub, codigo: pr.cod, tipo: "%", valor: 10, desde: f.desde, hasta: f.hasta, activa: true, popup: true, gen: { preset: clave || "koffit", titulo: pr.titulo, sub: pr.sub, c1: pr.c1, c2: pr.c2, tx: pr.tx, emo: pr.emo } });
+  marcarPro(); pintarPromosEd(); abrirGenerador(0);
+}
+function estadoPromo(p){
+  const h = ymd(new Date());
+  if (p.activa === false) return ["Pausada", "#A39D8C"];
+  if (p.desde && h < p.desde) return ["Programada", "#1565C0"];
+  if (p.hasta && h > p.hasta) return ["Terminada", "#A33A2A"];
+  return ["Activa ahora", "#3C8A35"];
+}
+function pintarPromosEd(){
+  const q = v => esc(v ?? ""), cats = MENU.map(c => c.cat);
+  document.getElementById("promosV").innerHTML = `
+  <div class="ed-barra"><button class="guardar" onclick="guardarPromosBtn(this)">Guardar promociones</button><span id="proEstado">${proSucio ? "Cambios sin guardar" : "Todo guardado"}</span>
+    <select class="q-carta" style="flex:0 0 auto;width:auto;min-width:0" onchange="if(this.value){nuevaPromo(this.value);this.value=''}">
+      <option value="">+ Nueva promoción…</option>${Object.entries(PRESETS).map(([k, v]) => `<option value="${k}">${v.nombre}</option>`).join("")}
+    </select></div>
+  <p class="ed-ayuda">Las promociones activas aparecen en la carta. Si tienen código, el cliente lo ingresa al pedir y el descuento se aplica solo. Puedes subir tu propio afiche o generarlo aquí con las plantillas de fechas especiales.</p>
+  ${!promos.length ? `<div class="vacio">Aún no hay promociones. Elige una fecha especial en «+ Nueva promoción…» para crear la primera.</div>` : ""}
+  ${promos.map((p, k) => { const [et, col] = estadoPromo(p); return `
+  <div class="bloque pro-item">
+    <div class="pro-img">${p.imagen ? `<img src="${q(p.imagen)}" alt="">` : `<span>Sin afiche</span>`}
+      <button class="mini" onclick="abrirGenerador(${k})">🎨 Generar afiche</button>
+      <label class="mini">📤 Subir imagen<input type="file" accept="image/*" hidden onchange="subirAfiche(${k},this)"></label>
+      ${p.imagen ? `<a class="mini" href="${q(p.imagen)}" download="promo-koffit.jpg" target="_blank">⬇️ Descargar</a>` : ""}
+    </div>
+    <div class="ed-campos">
+      <div class="ed-fila"><span class="pro-estado" style="background:${col}">${et}</span>
+        <label class="chk"><input type="checkbox" ${p.activa === false ? "" : "checked"} onchange="setP(${k},'activa',this.checked);pintarPromosEd()"> Activa</label>
+        <label class="chk"><input type="checkbox" ${p.popup ? "checked" : ""} onchange="setP(${k},'popup',this.checked)"> Aviso al abrir la carta</label>
+        <span class="ed-btns"><button onclick="if(confirm('¿Borrar esta promoción?')){promos.splice(${k},1);marcarPro();pintarPromosEd()}">🗑</button></span></div>
+      <input value="${q(p.titulo)}" placeholder="Título (ej. Promo Navidad)" oninput="setP(${k},'titulo',this.value)" style="font-weight:800">
+      <textarea rows="2" placeholder="Descripción de la oferta" oninput="setP(${k},'texto',this.value)">${q(p.texto)}</textarea>
+      <div class="ed-fila">
+        <label class="lbl">Código<input value="${q(p.codigo)}" placeholder="NAVIDAD15" oninput="this.value=this.value.toUpperCase();setP(${k},'codigo',this.value)" style="text-transform:uppercase;width:150px"></label>
+        <label class="lbl">Descuento<span style="display:flex;gap:4px"><select onchange="setP(${k},'tipo',this.value)" style="width:70px"><option value="%" ${p.tipo !== "$" ? "selected" : ""}>%</option><option value="$" ${p.tipo === "$" ? "selected" : ""}>$</option></select><input type="number" min="0" value="${q(p.valor)}" oninput="setP(${k},'valor',this.value)" style="width:100px"></span></label>
+        <label class="lbl">Compra mínima<input type="number" min="0" step="500" value="${q(p.minimo)}" placeholder="Opcional" oninput="setP(${k},'minimo',this.value)" style="width:120px"></label>
+        <label class="lbl">Aplica a<select onchange="setP(${k},'cat',this.value)" style="width:170px"><option value="">Toda la carta</option>${cats.map(c => `<option ${p.cat === c ? "selected" : ""}>${q(c)}</option>`).join("")}</select></label>
+      </div>
+      <div class="ed-fila">
+        <label class="lbl">Desde<input type="date" value="${q(p.desde)}" onchange="setP(${k},'desde',this.value);pintarPromosEd()"></label>
+        <label class="lbl">Hasta<input type="date" value="${q(p.hasta)}" onchange="setP(${k},'hasta',this.value);pintarPromosEd()"></label>
+        <label class="chk" title="Si está marcado, el código no aparece en la carta: solo lo conocen quienes lo reciben (ej. por Instagram o WhatsApp)"><input type="checkbox" ${p.secreto ? "checked" : ""} onchange="setP(${k},'secreto',this.checked)"> Código oculto (solo por redes)</label>
+      </div>
+      ${p.codigo ? `<p class="ed-ayuda">Link directo con el código: <b>${location.href.replace(/panel\.html.*$/, "")}?codigo=${q(p.codigo)}</b></p>` : ""}
+    </div>
+  </div>`; }).join("")}`;
+}
+async function subirAfiche(k, input){
+  const f = input.files[0]; if (!f) return;
+  try { const r = await Api.subirFoto(PIN, await achicar(f)); if (!r.ok) throw 0; promos[k].imagen = r.url; marcarPro(); pintarPromosEd(); }
+  catch { alert("No se pudo subir la imagen."); }
+}
+const firmaPromo = p => JSON.stringify([p.valor, p.tipo, p.codigo, p.desde, p.hasta]);
+async function guardarPromosBtn(btn){
+  btn.disabled = true; btn.textContent = "Guardando…";
+  // si cambió el descuento, código o fechas de un afiche generado, se vuelve a generar solo
+  for (const pr of promos) {
+    if (pr.gen && pr.imagen && pr.genFirma && pr.genFirma !== firmaPromo(pr)) {
+      btn.textContent = "Actualizando afiche…";
+      try { const cv = document.createElement("canvas"); await dibujarAfiche(cv, pr.gen, pr);
+        const r = await Api.subirFoto(PIN, cv.toDataURL("image/jpeg", .88)); if (r.ok) { pr.imagen = r.url; pr.genFirma = firmaPromo(pr); } } catch {}
+    }
+  }
+  const r = await Api.guardarPromos(PIN, promos).catch(() => ({ ok: false }));
+  btn.disabled = false; btn.textContent = "Guardar promociones";
+  if (!r.ok) return alert("No se pudo guardar: " + (r.error || "revisa la conexión"));
+  proSucio = false; document.getElementById("proEstado").textContent = "Guardado ✓ · ya se ve en la carta";
+}
+
+/* --- Generador de afiches (1080×1350, formato Instagram) --- */
+let genK = null, genCfg = null;
+const imgCache = {};
+const cargarImg = src => imgCache[src] || (imgCache[src] = new Promise((ok, mal) => { const i = new Image(); i.onload = () => ok(i); i.onerror = mal; i.src = src; }));
+const luz = hex => { const n = parseInt(hex.slice(1), 16); return ((n >> 16) * 299 + ((n >> 8) & 255) * 587 + (n & 255) * 114) / 1000; };
+function lineas(ctx, txt, max){ const out = []; let l = ""; String(txt).split(/\s+/).forEach(w => { const t = l ? l + " " + w : w; if (ctx.measureText(t).width > max && l) { out.push(l); l = w; } else l = t; }); if (l) out.push(l); return out; }
+async function dibujarAfiche(cv, g, p){
+  const W = 1080, H = 1350, ctx = cv.getContext("2d"); cv.width = W; cv.height = H;
+  try { await Promise.all([document.fonts.load("120px Shrikhand"), document.fonts.load("800 60px Nunito"), document.fonts.load("700 40px Nunito")]); } catch {}
+  const gr = ctx.createLinearGradient(0, 0, W, H); gr.addColorStop(0, g.c1); gr.addColorStop(1, g.c2); ctx.fillStyle = gr; ctx.fillRect(0, 0, W, H);
+  // formas suaves
+  ctx.globalAlpha = .10; ctx.fillStyle = g.tx;
+  [[W * .9, H * .12, 260], [W * .08, H * .55, 200], [W * .85, H * .82, 320]].forEach(([x, y, r]) => { ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill(); });
+  ctx.globalAlpha = 1;
+  // emojis decorativos
+  const ems = (typeof Intl.Segmenter === "function" ? [...new Intl.Segmenter("es", { granularity: "grapheme" }).segment(g.emo || "")].map(s => s.segment) : Array.from(g.emo || "")).filter(e => e.trim());
+  const pos = [[110, 330, 90, -.2], [960, 420, 110, .25], [120, 1010, 100, .15], [950, 1080, 90, -.2], [880, 250, 70, .1]];
+  ctx.textAlign = "center"; ctx.textBaseline = "middle";
+  pos.forEach(([x, y, s, rot], i) => { if (!ems.length) return; ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.font = `${s}px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif`; ctx.globalAlpha = .9; ctx.fillText(ems[i % ems.length], 0, 0); ctx.restore(); });
+  ctx.globalAlpha = 1;
+  // logo
+  try { const logo = await cargarImg(luz(g.tx) > 140 ? "logo-crema.png" : "logo-verde.png"); const lw = 330, lh = lw * logo.height / logo.width; ctx.drawImage(logo, (W - lw) / 2, 70, lw, lh); } catch {}
+  // título
+  ctx.fillStyle = g.tx; ctx.font = `128px Shrikhand, Georgia, serif`;
+  let tl = lineas(ctx, g.titulo || "", 900); let fs = 128;
+  while (tl.length > 3 && fs > 70) { fs -= 8; ctx.font = `${fs}px Shrikhand, Georgia, serif`; tl = lineas(ctx, g.titulo || "", 900); }
+  let y = 420; tl.forEach(l => { ctx.fillText(l, W / 2, y); y += fs * 1.08; });
+  // subtítulo
+  ctx.font = `700 46px Nunito, sans-serif`; ctx.globalAlpha = .92;
+  lineas(ctx, g.sub || "", 860).forEach(l => { y += 6; ctx.fillText(l, W / 2, y + 20); y += 58; });
+  ctx.globalAlpha = 1;
+  // sello de descuento
+  if (p.valor) {
+    const cx = W / 2, cy = Math.max(y + 170, 860), r = 150;
+    ctx.fillStyle = g.tx; ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = g.c1; ctx.font = `${p.tipo === "$" ? 66 : String(p.valor).length > 2 ? 78 : 92}px Shrikhand, Georgia, serif`;
+    ctx.fillText(p.tipo === "$" ? "$" + Number(p.valor).toLocaleString("es-CL") : `-${p.valor}%`, cx, cy - 8);
+    ctx.font = `800 34px Nunito, sans-serif`; ctx.fillText(p.tipo === "$" ? "DE DESCUENTO" : "DCTO.", cx, cy + 70);
+    y = cy + r;
+  }
+  // código
+  if (p.codigo) {
+    ctx.font = `800 50px Nunito, sans-serif`; const t = `Código: ${p.codigo}`, w = ctx.measureText(t).width + 90, cy = Math.min(H - 190, y + 90);
+    ctx.setLineDash([16, 12]); ctx.lineWidth = 5; ctx.strokeStyle = g.tx; ctx.globalAlpha = .95;
+    ctx.beginPath(); ctx.roundRect ? ctx.roundRect((W - w) / 2, cy - 50, w, 100, 26) : ctx.rect((W - w) / 2, cy - 50, w, 100); ctx.stroke(); ctx.setLineDash([]);
+    ctx.fillStyle = g.tx; ctx.fillText(t, W / 2, cy + 2); ctx.globalAlpha = 1;
+  }
+  // pie
+  const meses = ["ene","feb","mar","abr","may","jun","jul","ago","sep","oct","nov","dic"], fc = s => s ? `${+s.slice(8)} ${meses[+s.slice(5, 7) - 1]}` : "";
+  ctx.font = `700 34px Nunito, sans-serif`; ctx.globalAlpha = .85; ctx.fillStyle = g.tx;
+  const vig = p.desde && p.hasta ? (p.desde === p.hasta ? `Solo el ${fc(p.desde)}` : `Válido del ${fc(p.desde)} al ${fc(p.hasta)}`) : "";
+  ctx.fillText([vig, (typeof INFO !== "undefined" && INFO.lugar) || ""].filter(Boolean).join("  ·  "), W / 2, H - 70); ctx.globalAlpha = 1;
+}
+function abrirGenerador(k){
+  genK = k; const p = promos[k];
+  genCfg = Object.assign({ preset: "koffit", titulo: p.titulo || "", sub: p.texto || "" }, PRESETS.koffit, p.gen || {});
+  const m = document.getElementById("genModal"); m.hidden = false;
+  m.innerHTML = `<div class="gen-box">
+    <div class="gen-prev"><canvas id="genCv"></canvas></div>
+    <div class="gen-ctrl">
+      <h3 style="font:400 24px Shrikhand,serif;color:var(--verde)">Generar afiche</h3>
+      <label class="lbl">Fecha especial / plantilla<select id="gPreset">${Object.entries(PRESETS).map(([k, v]) => `<option value="${k}" ${genCfg.preset === k ? "selected" : ""}>${v.nombre}</option>`).join("")}</select></label>
+      <label class="lbl">Título<input id="gTit" value="${esc(genCfg.titulo)}"></label>
+      <label class="lbl">Frase<input id="gSub" value="${esc(genCfg.sub)}"></label>
+      <div class="ed-fila"><label class="lbl">Color 1<input type="color" id="gC1" value="${genCfg.c1}"></label><label class="lbl">Color 2<input type="color" id="gC2" value="${genCfg.c2}"></label><label class="lbl">Texto<input type="color" id="gTx" value="${genCfg.tx}"></label></div>
+      <label class="lbl">Emojis decorativos<input id="gEmo" value="${esc(genCfg.emo)}"></label>
+      <p class="ed-ayuda">El descuento, el código y las fechas se toman de la promoción. Al cambiar de plantilla también se sugieren fechas y código.</p>
+      <div class="ed-fila"><button class="guardar" id="gUsar">Usar este afiche</button><button class="mini" id="gDesc">⬇️ Descargar</button><button class="mini" onclick="document.getElementById('genModal').hidden=true">Cancelar</button></div>
+    </div></div>`;
+  const $g = id => document.getElementById(id), gTit = $g("gTit"), gSub = $g("gSub"), gC1 = $g("gC1"), gC2 = $g("gC2"), gTx = $g("gTx"), gEmo = $g("gEmo");
+  const leer = () => Object.assign(genCfg, { titulo: gTit.value, sub: gSub.value, c1: gC1.value, c2: gC2.value, tx: gTx.value, emo: gEmo.value });
+  const redibujar = () => dibujarAfiche(document.getElementById("genCv"), leer(), promos[genK]);
+  ["gTit", "gSub", "gC1", "gC2", "gTx", "gEmo"].forEach(id => document.getElementById(id).addEventListener("input", redibujar));
+  document.getElementById("gPreset").onchange = e => {
+    const pr = PRESETS[e.target.value]; Object.assign(genCfg, { preset: e.target.value, titulo: pr.titulo, sub: pr.sub, c1: pr.c1, c2: pr.c2, tx: pr.tx, emo: pr.emo });
+    gTit.value = pr.titulo; gSub.value = pr.sub; gC1.value = pr.c1; gC2.value = pr.c2; gTx.value = pr.tx; gEmo.value = pr.emo;
+    const f = proximaFecha(pr), pp = promos[genK];
+    if (f) { pp.desde = f.desde; pp.hasta = f.hasta; } pp.codigo = pr.cod; pp.titulo = pr.titulo; pp.texto = pr.sub; marcarPro(); redibujar();
+  };
+  document.getElementById("gDesc").onclick = () => { const a = document.createElement("a"); a.href = document.getElementById("genCv").toDataURL("image/jpeg", .92); a.download = `promo-koffit-${genCfg.preset}.jpg`; a.click(); };
+  document.getElementById("gUsar").onclick = async e => {
+    e.target.disabled = true; e.target.textContent = "Guardando imagen…";
+    try { const r = await Api.subirFoto(PIN, document.getElementById("genCv").toDataURL("image/jpeg", .88)); if (!r.ok) throw 0;
+      promos[genK].imagen = r.url; promos[genK].gen = { ...genCfg }; promos[genK].genFirma = firmaPromo(promos[genK]); marcarPro(); document.getElementById("genModal").hidden = true; pintarPromosEd(); }
+    catch { alert("No se pudo guardar la imagen."); e.target.disabled = false; e.target.textContent = "Usar este afiche"; }
+  };
+  redibujar();
+}
 
 /* ---------- Editor de carta ---------- */
 let ed = null, sucio = false;

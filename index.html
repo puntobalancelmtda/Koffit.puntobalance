@@ -145,6 +145,23 @@ section{padding-top:26px}
 .barra{border-radius:20px}
 .barra .cnt.salta{animation:salta .35s}
 @keyframes salta{40%{transform:scale(1.35)}}
+/* promociones */
+.promos{max-width:980px;margin:0 auto;padding:22px 0 0}
+.promos h2{padding:0 18px}
+.pcard{flex:none;width:210px;scroll-snap-align:start;border-radius:20px;overflow:hidden;box-shadow:0 8px 20px rgba(46,59,27,.16);cursor:pointer;background:var(--blanco);position:relative}
+.pcard img{display:block;width:100%;aspect-ratio:4/5;object-fit:cover}
+.pcard .cod{position:absolute;left:10px;bottom:10px;background:var(--crema);color:var(--verde);font:800 12px Nunito;padding:5px 10px;border-radius:99px}
+.promo-img{width:100%;border-radius:18px;display:block;margin-bottom:14px}
+.cupon{display:flex;align-items:center;justify-content:space-between;gap:10px;border:2px dashed var(--salvia);border-radius:14px;padding:12px 14px;margin:14px 0;background:#fff}
+.cupon b{font:800 20px Nunito;letter-spacing:.08em;color:var(--verde)}
+.cupon button{border:0;background:#ECE6D6;color:var(--verde);font:800 13px Nunito;padding:8px 12px;border-radius:99px}
+.cond{font-size:13px;color:var(--suave);line-height:1.6}
+.codigo-box{display:flex;gap:8px;margin-top:6px}
+.codigo-box input{flex:1;text-transform:uppercase;letter-spacing:.05em}
+.codigo-box button{border:0;background:var(--salvia);color:#fff;font:800 14px Nunito;padding:0 16px;border-radius:12px}
+.cod-msg{font-size:13px;font-weight:700;margin-top:6px}
+.cod-msg.ok{color:#3C8A35}.cod-msg.mal{color:#B03A2E}
+.linea-desc{display:flex;justify-content:space-between;color:#3C8A35;font-weight:800;margin-top:12px}
 /* detalle calórico */
 .cal{background:var(--blanco);border:1px solid #E5DECD;border-radius:16px;padding:14px;margin-top:16px}
 .cal.vacio{color:var(--suave);font-weight:700;font-size:14px;text-align:center}
@@ -200,6 +217,7 @@ nav{background:rgba(249,242,231,.92)}
 </header>
 <nav id="nav"></nav>
 <div class="leyenda" id="leyenda"></div>
+<div class="promos" id="promos" hidden><h2>Promociones</h2><div class="dest-row" id="promoRow"></div></div>
 <div class="dest" id="dest" hidden><h2>Destacados</h2><div class="dest-row" id="destRow"></div></div>
 <main id="carta"></main>
 <footer class="pie2" id="pie"></footer>
@@ -211,7 +229,7 @@ nav{background:rgba(249,242,231,.92)}
   <div class="hoja" id="hoja"></div>
 </div>
 
-<script src="config.js?v=20261201d"></script>
+<script src="config.js?v=20261202a"></script>
 <script>
 const qs = new URLSearchParams(location.search);
 let mesa = qs.get("mesa") || "";
@@ -236,7 +254,7 @@ function horasRetiro(){
 }
 function setModo(m){ modo = m; guardarCampos(); hojaPedido(); }
 let campos = { nombre: "", nota: "", tel: "", hora: "", mesaSel: "" };
-function guardarCampos(){ ["nombre", "nota", "tel", "hora", "mesaSel"].forEach(k => { const e = document.getElementById(k); if (e) campos[k] = e.value; }); }
+function guardarCampos(){ ["nombre", "nota", "tel", "hora", "mesaSel", "codigo"].forEach(k => { const e = document.getElementById(k); if (e) campos[k] = e.value; }); }
 
 const GRANDE = /almuerzo|plato|batido|jugo|bowl|ensalada/i;
 function foto(i, c, extra = ""){
@@ -308,6 +326,42 @@ function cajaNutri(t, completo){
     <div class="cal-mac"><span><i style="background:#D9731A"></i>Proteínas <b>${t.p.toFixed(0)} g</b></span><span><i style="background:#7B3FA0"></i>Carbohidratos <b>${t.c.toFixed(0)} g</b></span><span><i style="background:#1597AE"></i>Grasas <b>${t.g.toFixed(0)} g</b></span></div>
     <details><summary>Ver por ingrediente</summary>${t.filas.map(r => `<div class="cal-f"><span>${esc(r.n)} · ${Math.round(r.gr)} ${r.n === "Jugo del día" ? "ml" : "g"}</span><span>${Math.round(r.kcal)} kcal</span></div>`).join("")}</details>
     <p class="cal-nota">Valores aproximados según tablas nutricionales de referencia.</p></div>`;
+}
+
+/* ---------- Promociones ---------- */
+let PROMOS = [], codigoAplicado = null; // { codigo, promo }
+const catsMap = () => { const m = {}; MENU.forEach(c => c.items.forEach(i => m[i.nombre] = c.cat)); return m; };
+const fechaCorta = s => { if (!s) return ""; const [y, m, d] = s.split("-"); return `${+d} de ${["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"][+m - 1]}`; };
+function pintarPromos(){
+  const l = PROMOS.filter(promoVigente);
+  document.getElementById("promos").hidden = !l.length;
+  document.getElementById("promoRow").innerHTML = l.map(p => `
+    <div class="pcard" onclick="verPromo('${esc(p.id)}')">${p.imagen ? `<img src="${esc(p.imagen)}" alt="${esc(p.titulo)}" loading="lazy">` : `<div class="ph" style="aspect-ratio:4/5"><span class="emo">🎁</span></div>`}
+      ${p.codigo ? `<span class="cod">🏷️ ${esc(p.codigo.toUpperCase())}</span>` : ""}</div>`).join("");
+}
+function verPromo(id){
+  const p = PROMOS.find(x => String(x.id) === String(id)); if (!p) return;
+  const h = document.getElementById("hoja"); h.dataset.modo = "promo";
+  const cond = [p.minimo ? `Compra mínima ${clp(p.minimo)}` : "", p.cat ? `Válido en ${esc(p.cat)}` : "", p.hasta ? `Hasta el ${fechaCorta(p.hasta)}` : ""].filter(Boolean).join(" · ");
+  h.innerHTML = `${p.imagen ? `<img class="promo-img" src="${esc(p.imagen)}" alt="">` : ""}<h2>${esc(p.titulo)}</h2>
+    ${p.texto ? `<p style="color:var(--suave);line-height:1.5">${fmt(p.texto)}</p>` : ""}
+    ${p.valor ? `<p style="font-weight:800;color:var(--cafe);margin-top:8px">${textoDescuento(p)}</p>` : ""}
+    ${p.codigo ? `<div class="cupon"><span>Código<br><b>${esc(p.codigo.toUpperCase())}</b></span><button onclick="navigator.clipboard&&navigator.clipboard.writeText('${esc(p.codigo.toUpperCase())}');this.textContent='Copiado ✓'">Copiar</button></div>` : ""}
+    ${cond ? `<p class="cond">${cond}</p>` : ""}
+    ${p.codigo ? `<button class="enviar" onclick="usarCodigo('${esc(p.codigo.toUpperCase())}')">Usar este código en mi pedido</button>` : `<button class="enviar" onclick="cerrar()">Ver la carta</button>`}`;
+  document.getElementById("modal").classList.add("abierta");
+}
+async function usarCodigo(cod){
+  const r = await Api.validar(cod).catch(() => ({ ok: false, error: "Sin conexión" }));
+  if (r.ok) { codigoAplicado = { codigo: cod.toUpperCase(), promo: r.promo }; campos.codMsg = ["ok", `Código ${cod.toUpperCase()} aplicado`]; }
+  else { codigoAplicado = null; campos.codMsg = ["mal", r.error || "Código no válido"]; }
+  barra();
+  if (totales().n) hojaPedido(); else { cerrar(); if (r.ok) alert("Código guardado: se aplicará al hacer tu pedido 👍"); }
+}
+function descuentoActual(){
+  if (!codigoAplicado) return 0;
+  const items = Object.values(carrito).map(x => ({ nombre: todos[x.id].nombre, cant: x.n, precio: todos[x.id].precio }));
+  return calcDescuento(codigoAplicado.promo, items, catsMap());
 }
 
 function render(){
@@ -424,7 +478,7 @@ function barra(){
   const cnt = document.getElementById("cnt");
   if (cnt.textContent != n) { cnt.classList.remove("salta"); void cnt.offsetWidth; cnt.classList.add("salta"); }
   cnt.textContent = n;
-  document.getElementById("tot").textContent = clp(t);
+  document.getElementById("tot").textContent = clp(t - descuentoActual());
   document.getElementById("barra").classList.toggle("ver", n > 0);
 }
 
@@ -442,7 +496,11 @@ function hojaPedido(){
       <div class="linea"><span class="nom">${esc(todos[x.id].nombre)}${x.opts.length ? `<span class="det">${esc(x.opts.join(" + "))}</span>` : ""}</span>
         <div class="ctrl"><button class="btn-menos" onclick="cambiar('${esc(k)}',-1)">−</button><span class="n">${x.n}</span><button class="btn-add" onclick="cambiar('${esc(k)}',1)">+</button></div>
         <span class="sub">${clp(x.n * todos[x.id].precio)}</span></div>`).join("")}
-    <div class="total"><span>Total</span><span>${clp(t)}</span></div>
+    <label>¿Tienes un código de descuento?</label>
+    <div class="codigo-box"><input id="codigo" maxlength="20" placeholder="Ej: NAVIDAD10" value="${esc(codigoAplicado ? codigoAplicado.codigo : (campos.codigo || ""))}"><button onclick="guardarCampos();usarCodigo(document.getElementById('codigo').value)">Aplicar</button></div>
+    ${campos.codMsg ? `<p class="cod-msg ${campos.codMsg[0]}">${esc(campos.codMsg[1])}${codigoAplicado && !descuentoActual() ? " (no aplica a estos productos o no alcanza el mínimo)" : ""}</p>` : ""}
+    ${descuentoActual() ? `<div class="linea-desc"><span>Descuento ${esc(codigoAplicado.codigo)}</span><span>−${clp(descuentoActual())}</span></div>` : ""}
+    <div class="total"><span>Total</span><span>${clp(t - descuentoActual())}</span></div>
     <div class="modos">
       <button class="${modo === "mesa" ? "on" : ""}" onclick="setModo('mesa')">🍽️ Comer aquí</button>
       <button class="${modo === "retiro" ? "on" : ""}" onclick="setModo('retiro')">🥡 Para retirar</button>
@@ -454,7 +512,7 @@ function hojaPedido(){
          <label>Tu teléfono</label><input id="tel" type="tel" inputmode="tel" maxlength="15" placeholder="9 1234 5678" value="${esc(campos.tel)}">`}
     <label>Tu nombre ${modo === "retiro" ? "" : "(opcional)"}</label><input id="nombre" maxlength="30" placeholder="${modo === "retiro" ? "Para entregarte tu pedido" : "Para llamarte cuando esté listo"}" value="${esc(campos.nombre)}">
     <label>Comentario (opcional)</label><textarea id="nota" maxlength="200" placeholder="Ej: sin aceitunas, poco hielo…">${esc(campos.nota)}</textarea>
-    <button class="enviar" id="btnEnviar" onclick="enviar()">Enviar pedido · ${clp(t)}</button>
+    <button class="enviar" id="btnEnviar" onclick="enviar()">Enviar pedido · ${clp(t - descuentoActual())}</button>
     <p class="aviso">${modo === "retiro" ? "Pagas al retirar en el café." : "El pago se realiza en caja."}</p>`;
 }
 
@@ -476,13 +534,15 @@ async function enviar(){
   const { t } = totales();
   const pedido = {
     mesa: destino, nombre: quien, nota: campos.nota.trim(),
+    codigo: codigoAplicado ? codigoAplicado.codigo : "", ...(DEMO ? { _cats: catsMap() } : {}),
     items: Object.values(carrito).map(x => ({ nombre: todos[x.id].nombre, detalle: x.opts.join(" + "), cant: x.n, precio: todos[x.id].precio })), total: t,
   };
   try {
     const r = await Api.enviarPedido(pedido);
     if (!r.ok) throw new Error(r.error || "Error");
-    Object.keys(carrito).forEach(k => delete carrito[k]); render(); barra(); pintarMesa(); campos.nota = "";
+    Object.keys(carrito).forEach(k => delete carrito[k]); codigoAplicado = null; campos.codMsg = null; campos.codigo = ""; render(); barra(); pintarMesa(); campos.nota = "";
     document.getElementById("hoja").innerHTML = `<div class="ok"><div class="check">✓</div><h2>¡Pedido enviado!</h2>
+      ${r.descuento ? `<p style="color:#3C8A35;font-weight:800">¡Ahorraste ${clp(r.descuento)}! Total: ${clp(r.total)}</p>` : ""}
       <p>Pedido <b>#${r.id}</b> · ${modo === "mesa" ? "Mesa " + esc(destino) : "Retiro a las " + esc(campos.hora)}<br>${modo === "mesa" ? "Ya lo estamos preparando. Pagas en caja." : "Te esperamos en el café. Pagas al retirar."}</p>
       <button class="enviar" onclick="cerrar()">Seguir mirando la carta</button></div>`;
   } catch (e) {
@@ -503,6 +563,13 @@ function espiarScroll(){
 document.getElementById("leyenda").innerHTML = Object.values(GRUPOS).map(g => `<span style="color:${g.color}"><i style="background:${g.color}"></i>${g.nombre}</span>`).join("");
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
 try { pintarInfo(); } catch (e) { console.error(e); }
+Api.promos().then(l => {
+  PROMOS = (l || []).filter(promoVigente); pintarPromos();
+  const pop = PROMOS.find(p => p.popup), key = pop && `koffit_pop_${pop.id}_${hoyStr()}`;
+  if (pop && !localStorage.getItem(key)) { localStorage.setItem(key, "1"); setTimeout(() => { if (!document.getElementById("modal").classList.contains("abierta")) verPromo(pop.id); }, 1200); }
+}).catch(() => {});
+// código por link: ?codigo=NAVIDAD10
+if (qs.get("codigo")) setTimeout(() => usarCodigo(qs.get("codigo")), 800);
 pintarMesa(); render(); barra();
 // Si en este celular ya se entró al panel (la dueña), mostrar acceso directo con pedidos nuevos
 (function(){
