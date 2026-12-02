@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#2E3B1B">
 <link rel="icon" type="image/png" href="icono-192.png">
 <link rel="manifest" href="manifest.json">
-<link rel="apple-touch-icon" href="icono-192.png">
+<link rel="apple-touch-icon" href="icono-180.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Kóffit Panel">
 <link href="https://fonts.googleapis.com/css2?family=Shrikhand&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
@@ -186,13 +186,29 @@ td input{width:90px;border:1.5px solid #d8d0bc;border-radius:8px;padding:6px 8px
 @media(min-width:820px){.fondo{background:#F9F2E7 url(fondo.jpg) center/cover no-repeat}.fondo img{display:none}}
 #login{position:relative;z-index:0}
 #login input{background:rgba(255,255,255,.92)}
-#login{max-width:340px;margin:16vh auto 0;text-align:center;padding:20px}
+#login{max-width:360px;margin:22vh auto 0;text-align:center;padding:20px}
 #login img{width:180px;margin-bottom:20px}
 #login input{width:100%;border:1.5px solid #d8d0bc;border-radius:12px;padding:14px;font:700 18px Nunito;text-align:center;letter-spacing:4px}
 #login button{width:100%;margin-top:12px;border:0;background:var(--verde);color:var(--crema);border-radius:12px;padding:14px;font:800 16px Nunito}
 #login a{display:inline-block;margin-top:18px;color:var(--suave);font-weight:700;font-size:14px}
 #err{color:var(--rojo);font-weight:700;margin-top:10px;min-height:20px}
 .demo{background:#FFE9B0;color:#6b5000;text-align:center;font-size:12px;padding:6px;font-weight:700}
+
+/* Login ilustrado */
+.fondo{background:#FEF2DF}
+.fondo .sup{width:100vw}
+.fondo .inf{width:100vw}
+@media(min-width:820px){.fondo{background:#FEF2DF url(fondo.jpg) center/cover no-repeat}}
+#login .logo-wrap{position:relative;display:inline-block;padding:0 50px;margin-bottom:10px}
+#login .fondo img{width:100vw;margin:0}
+#login .logo-wrap img{width:min(300px,80vw);margin:0;filter:drop-shadow(0 6px 10px rgba(46,59,27,.18))}
+#login .logo-wrap{padding:0!important}#login .logo-wrap::before,#login .logo-wrap::after{display:none!important}
+#login .logo-wrap::before,#login .logo-wrap::after{content:"";position:absolute;top:36%;width:42px;height:38px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 44 40'%3E%3Cpath d='M4 30C5 15 16 6 32 4c-2 15-12 25-28 26z' fill='%234E6E2E'/%3E%3Cpath d='M10 37c7-7 18-9 30-6-6 7-18 9-30 6z' fill='%237F955C'/%3E%3C/svg%3E") center/contain no-repeat}
+#login .logo-wrap::before{left:0;transform:rotate(-12deg)}
+#login .logo-wrap::after{right:0;transform:scaleX(-1) rotate(-12deg)}
+#login input{border:1.5px solid #6E8A45;box-shadow:0 6px 16px rgba(46,59,27,.10);background:#fff}
+#login button{box-shadow:0 8px 20px rgba(46,59,27,.30)}
+#login a{color:var(--verde)}
 </style>
 </head>
 <body>
@@ -200,7 +216,7 @@ td input{width:90px;border:1.5px solid #d8d0bc;border-radius:8px;padding:6px 8px
 
 <div id="login">
   <div class="fondo" aria-hidden="true"><img class="sup" src="fondo-sup.jpg" alt=""><img class="inf" src="fondo-inf.jpg" alt=""></div>
-  <img src="logo-verde.png" alt="Kóffit">
+  <span class="logo-wrap"><img src="logo-nuevo.png" alt="Kóffit"></span>
   <p style="font-weight:800;color:var(--suave);margin:-6px 0 18px;letter-spacing:.04em">PANEL DE PEDIDOS</p>
   <input id="pin" type="password" inputmode="numeric" placeholder="PIN" onkeydown="event.key==='Enter'&&entrar()">
   <button onclick="entrar()">Entrar</button>
@@ -235,7 +251,7 @@ td input{width:90px;border:1.5px solid #d8d0bc;border-radius:8px;padding:6px 8px
   </section>
 </div>
 
-<script src="config.js?v=20261202b"></script>
+<script src="config.js?v=20261202c"></script>
 <script>
 let PIN = localStorage.getItem("koffit_pin") || "", filtro = "nuevo", pedidos = [], vistos = null, audio, periodo = "hoy", repData = null;
 const ESTADOS = { nuevo: "Nuevos", preparando: "En preparación", entregado: "Entregados" };

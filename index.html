@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#2E3B1B">
 <link rel="icon" type="image/png" href="icono-192.png">
 <link rel="manifest" href="manifest-carta.json">
-<link rel="apple-touch-icon" href="icono-192.png">
+<link rel="apple-touch-icon" href="icono-180.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Kóffit">
@@ -195,12 +195,37 @@ body{background:#F9F2E7}
 @media(min-width:820px){.fondo{background:#F9F2E7 url(fondo.jpg) center/cover no-repeat}.fondo img{display:none}}
 header.hero{background:transparent}
 .hero-bg{display:none}
-.hero-in{padding-top:64px}
-.hero-in img.logo{content:url(logo-verde.png)}
+.hero-in{padding-top:120px}
+
 .hero-sub{color:var(--verde);opacity:.8}
 .pill{background:rgba(255,253,248,.85);border:1px solid #E2DAC6;color:var(--verde);box-shadow:0 2px 8px rgba(46,59,27,.06)}
 nav{background:rgba(249,242,231,.92)}
 .mi-panel{background:var(--verde);color:var(--crema)}
+
+/* ====== ESTILO ILUSTRADO (fondo con cerezas de café) ====== */
+.hero-in img.logo{width:min(380px,82vw);filter:drop-shadow(0 6px 10px rgba(46,59,27,.18))}
+.logo-wrap{padding:0!important}.logo-wrap::before,.logo-wrap::after{display:none!important}
+body{background:#FEF2DF}
+.fondo{background:#FEF2DF}
+.fondo .sup{left:0;top:0;width:100vw;max-width:none}
+.fondo .inf{right:0;bottom:0;width:100vw;max-width:none}
+@media(min-width:820px){.fondo{background:#FEF2DF url(fondo.jpg) center/cover no-repeat}}
+.logo-wrap{position:relative;display:inline-block;padding:0 54px}
+.logo-wrap::before,.logo-wrap::after{content:"";position:absolute;top:38%;width:46px;height:42px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 44 40'%3E%3Cpath d='M4 30C5 15 16 6 32 4c-2 15-12 25-28 26z' fill='%234E6E2E'/%3E%3Cpath d='M10 37c7-7 18-9 30-6-6 7-18 9-30 6z' fill='%237F955C'/%3E%3C/svg%3E") center/contain no-repeat}
+.logo-wrap::before{left:0;transform:rotate(-12deg)}
+.logo-wrap::after{right:0;transform:scaleX(-1) rotate(-12deg)}
+main h2,.dest h2,.promos h2{display:inline-flex;align-items:center;gap:8px}
+main h2::before,.dest h2::before,.promos h2::before{content:"";width:30px;height:28px;flex:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 44 40'%3E%3Cpath d='M4 30C5 15 16 6 32 4c-2 15-12 25-28 26z' fill='%234E6E2E'/%3E%3Cpath d='M10 37c7-7 18-9 30-6-6 7-18 9-30 6z' fill='%237F955C'/%3E%3C/svg%3E") center/contain no-repeat;transform:rotate(-8deg)}
+main h2::after{content:"";width:22px;height:20px;flex:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 44 40'%3E%3Cpath d='M4 30C5 15 16 6 32 4c-2 15-12 25-28 26z' fill='%234E6E2E'/%3E%3Cpath d='M10 37c7-7 18-9 30-6-6 7-18 9-30 6z' fill='%237F955C'/%3E%3C/svg%3E") center/contain no-repeat;transform:scaleX(-1) rotate(-8deg);opacity:.85}
+.pill{background:rgba(255,252,245,.95);border:1px solid #EADFC8;box-shadow:0 3px 10px rgba(46,59,27,.08)}
+nav{background:rgba(254,242,223,.90)}
+nav button{background:rgba(255,252,245,.96);border:1px solid #EADFC8;box-shadow:0 3px 10px rgba(46,59,27,.07)}
+nav button.on{box-shadow:0 4px 12px rgba(46,59,27,.25)}
+.leyenda{color:#3F4733}
+.leyenda span{color:#3F4733!important}
+.item,.big,.dcard{background:rgba(255,252,245,.96);border:1px solid #F0E6D2;box-shadow:0 6px 18px rgba(46,59,27,.08)}
+.big .ph,.dcard .ph{background:linear-gradient(135deg,#6E8A45,#2E4A1B)}
+.barra{box-shadow:0 10px 28px rgba(46,59,27,.35)}
 </style>
 </head>
 <body>
@@ -210,7 +235,7 @@ nav{background:rgba(249,242,231,.92)}
 <header class="hero">
   <div class="hero-bg"></div>
   <div class="hero-in">
-    <img class="logo" src="logo-crema.png" alt="Kóffit · Nutrición y alimentación">
+    <span class="logo-wrap"><img class="logo" src="logo-nuevo.png" alt="Kóffit · Nutrición y alimentación"></span>
     <p class="hero-sub" id="heroSub"></p>
     <div class="hero-pills"><span class="pill" id="estadoLocal" hidden></span><span class="pill" id="mesaTag"></span></div>
   </div>
@@ -229,7 +254,7 @@ nav{background:rgba(249,242,231,.92)}
   <div class="hoja" id="hoja"></div>
 </div>
 
-<script src="config.js?v=20261202a"></script>
+<script src="config.js?v=20261202c"></script>
 <script>
 const qs = new URLSearchParams(location.search);
 let mesa = qs.get("mesa") || "";
@@ -369,7 +394,7 @@ function render(){
   nav.innerHTML = ""; main.innerHTML = "";
   // destacados: productos con etiqueta o marcados como destacado
   const dest = [];
-  MENU.forEach(c => c.items.forEach(i => { if (i.disponible !== false && (i.destacado || i.etiqueta)) dest.push([i, c]); }));
+  MENU.forEach(c => c.items.forEach(i => { if (i.disponible !== false && (i.destacado === true || (i.destacado === undefined && i.etiqueta))) dest.push([i, c]); }));
   document.getElementById("dest").hidden = !dest.length;
   document.getElementById("destRow").innerHTML = dest.map(([i, c]) => `
     <div class="dcard" onclick="${i.opciones ? `elegir('${i.id}')` : `cambiar('${i.id}',1)`}">${foto(i, c)}
