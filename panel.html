@@ -200,7 +200,7 @@ td input{width:90px;border:1.5px solid #d8d0bc;border-radius:8px;padding:6px 8px
 .fondo .inf{width:100vw}
 @media(min-width:820px){.fondo{background:#FEF2DF url(fondo.jpg) center/cover no-repeat}}
 #login .logo-wrap{position:relative;display:inline-block;padding:0 50px;margin-bottom:10px}
-#login .fondo img{width:100vw;margin:0}
+.fondo img{width:100vw;margin:0}
 #login .logo-wrap img{width:min(300px,80vw);margin:0;filter:drop-shadow(0 6px 10px rgba(46,59,27,.18))}
 #login .logo-wrap{padding:0!important}#login .logo-wrap::before,#login .logo-wrap::after{display:none!important}
 #login .logo-wrap::before,#login .logo-wrap::after{content:"";position:absolute;top:36%;width:42px;height:38px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 44 40'%3E%3Cpath d='M4 30C5 15 16 6 32 4c-2 15-12 25-28 26z' fill='%234E6E2E'/%3E%3Cpath d='M10 37c7-7 18-9 30-6-6 7-18 9-30 6z' fill='%237F955C'/%3E%3C/svg%3E") center/contain no-repeat}
@@ -209,13 +209,21 @@ td input{width:90px;border:1.5px solid #d8d0bc;border-radius:8px;padding:6px 8px
 #login input{border:1.5px solid #6E8A45;box-shadow:0 6px 16px rgba(46,59,27,.10);background:#fff}
 #login button{box-shadow:0 8px 20px rgba(46,59,27,.30)}
 #login a{color:var(--verde)}
+
+/* Fondo ilustrado en todo el panel */
+body{background:#FEF2DF}
+.ed-barra,.cat-chips{background:rgba(254,242,223,.92)!important;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.vacio,.sin-res{background:rgba(255,252,245,.85);border-radius:18px;margin:10px 0}
+.tabs button,.chips-f button,.buscador input{box-shadow:0 3px 10px rgba(46,59,27,.06)}
+.kpi,.bloque,.card{box-shadow:0 6px 18px rgba(46,59,27,.08)}
+@media(max-width:600px){header{gap:8px 10px}header img{height:34px}.vistas button{padding:7px 10px;font-size:14px}.btn-noti{font-size:12px;padding:6px 10px}.estado{font-size:11px}}
 </style>
 </head>
 <body>
+<div class="fondo" aria-hidden="true"><img class="sup" src="fondo-sup.jpg" alt=""><img class="inf" src="fondo-inf.jpg" alt=""></div>
 <div id="demo" class="demo" hidden>MODO DEMO: ves los pedidos hechos desde este mismo navegador</div>
 
 <div id="login">
-  <div class="fondo" aria-hidden="true"><img class="sup" src="fondo-sup.jpg" alt=""><img class="inf" src="fondo-inf.jpg" alt=""></div>
   <span class="logo-wrap"><img src="logo-nuevo.png" alt="Kóffit"></span>
   <p style="font-weight:800;color:var(--suave);margin:-6px 0 18px;letter-spacing:.04em">PANEL DE PEDIDOS</p>
   <input id="pin" type="password" inputmode="numeric" placeholder="PIN" onkeydown="event.key==='Enter'&&entrar()">
