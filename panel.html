@@ -80,6 +80,11 @@ td input{width:90px;border:1.5px solid #d8d0bc;border-radius:8px;padding:6px 8px
 #editor{padding:14px 16px 80px;max-width:960px;margin:0 auto}
 .ed-barra{position:sticky;top:62px;z-index:2;background:var(--crema);display:flex;align-items:center;gap:14px;padding:8px 0;flex-wrap:wrap}
 .ed-barra .guardar{margin:0}
+.cat-chips{display:flex;gap:8px;overflow-x:auto;padding:4px 0 10px;scrollbar-width:none;position:sticky;top:122px;z-index:2;background:var(--crema)}
+.cat-chips::-webkit-scrollbar{display:none}
+.cat-chips button{flex:none;border:1.5px solid #e0d8c4;background:#fff;color:var(--verde);font:800 13.5px Nunito;padding:8px 14px;border-radius:99px;cursor:pointer;white-space:nowrap}
+.cat-chips button.on{background:var(--verde);border-color:var(--verde);color:var(--crema)}
+.cat-chips small{opacity:.6;font-weight:700;margin-left:2px}
 .q-carta{flex:1;min-width:200px;border:1.5px solid #e0d8c4!important;border-radius:99px!important;padding:10px 14px!important;font:700 14px Nunito!important;background:#fff}
 #edEstado{font-weight:700;color:var(--suave);font-size:14px}
 .ed-ayuda{font-size:13px;color:var(--suave);margin:6px 0 4px;line-height:1.5}
@@ -663,8 +668,12 @@ function pintarEditor(){
     <a href="./" target="_blank" class="link-planilla">Ver carta ↗</a>
     <input id="qCarta" type="search" class="q-carta" placeholder="🔍 Buscar producto o categoría" oninput="filtrarEditor()" value="${q(window._qCarta || "")}">
     <select class="q-carta" style="flex:0 0 auto;min-width:0;width:auto" onchange="window._fCarta=this.value;filtrarEditor()">
-      ${[["todos", "Todos"], ["agotados", "No disponibles"], ["sinfoto", "Sin foto"], ["etiqueta", "Con etiqueta"]].map(([v, t]) => `<option value="${v}" ${window._fCarta === v ? "selected" : ""}>${t}</option>`).join("")}
+      ${[["todos", "Todos los estados"], ["agotados", "No disponibles"], ["sinfoto", "Sin foto"], ["etiqueta", "Con etiqueta"]].map(([v, t]) => `<option value="${v}" ${window._fCarta === v ? "selected" : ""}>${t}</option>`).join("")}
     </select></div>
+  <div class="cat-chips" id="catChips">
+    <button class="${window._catCarta == null ? "on" : ""}" onclick="window._catCarta=null;filtrarEditor()">Todas</button>
+    ${ed.map((c, k) => `<button class="${window._catCarta === k ? "on" : ""}" onclick="window._catCarta=${k};filtrarEditor();scrollTo({top:0,behavior:'smooth'})">${q(c.icono)} ${q(c.cat)} <small>${c.items.length}</small></button>`).join("")}
+  </div>
   <p class="ed-ayuda">Colores por grupo: ${Object.entries(GRUPOS).map(([k, g]) => `<b style="color:${g.color}">{${k}:texto}</b> ${g.nombre.toLowerCase()}`).join(" · ")}. Ej: <i>{prote:1 porción de proteína}</i>. También <b>**texto**</b> en café y <b>++texto++</b> en verde. En opciones, una línea por elección: <i>Fruta (75 g): Maracuyá, Manzana, Naranja</i>. Si el título dice <i>(elige 3)</i>, el cliente elige 3. Los productos con <b>etiqueta</b> (ej. "Más pedido", "Nuevo") salen en <b>Destacados</b>.</p>
   ${ed.map((c, k) => `
     <div class="bloque ed-cat" data-cat="${k}">
@@ -701,8 +710,11 @@ function pintarEditor(){
 }
 function filtrarEditor(){
   const qq = sinTilde(window._qCarta = (document.getElementById("qCarta") || {}).value || "").trim(), f = window._fCarta || "todos";
+  if (window._catCarta != null && !ed[window._catCarta]) window._catCarta = null;
+  document.querySelectorAll("#catChips button").forEach((b, i) => b.classList.toggle("on", i === 0 ? window._catCarta == null : window._catCarta === i - 1));
   document.querySelectorAll("#editor .ed-cat").forEach(cat => {
     const k = +cat.dataset.cat, catOk = qq && sinTilde(ed[k].cat).includes(qq);
+    if (window._catCarta != null && window._catCarta !== k) { cat.style.display = "none"; return; }
     let visibles = 0;
     cat.querySelectorAll(".ed-item").forEach(el => {
       const i = ed[k].items[+el.dataset.j]; if (!i) return;
