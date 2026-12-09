@@ -4,7 +4,7 @@
 const API_URL = "https://script.google.com/macros/s/AKfycbwRU8wBUSZCfbpYodiEhzkcZUxTaQrvyTX6howtD_cOU8MLPe5KWVOX-6R96XTKivF1/exec";
 
 // 2) Número de mesas (para el generador de QR)
-const NUM_MESAS = 3;
+const NUM_MESAS = 6;
 
 // 3) Carta INICIAL. Después la dueña la edita desde el panel (pestaña "Carta") y se guarda en su planilla;
 //    desde ese momento esta lista solo se usa como respaldo.
