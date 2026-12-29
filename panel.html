@@ -115,6 +115,10 @@ td input{width:90px;border:1.5px solid #d8d0bc;border-radius:8px;padding:6px 8px
 @media(max-width:560px){.ed-item{flex-direction:column}.ed-foto{flex-direction:row;width:auto}.ed-foto img,.ed-foto>span{width:72px;height:72px}}
 [hidden]{display:none!important}
 /* Promos */
+.tipo-img{display:block;font:800 11px Nunito;color:var(--salvia);text-align:center}
+.subir-propia{background:var(--verde)!important;color:var(--crema)!important}
+.brilla{animation:brilla 1s ease-in-out 3}
+@keyframes brilla{50%{box-shadow:0 0 0 6px rgba(127,149,92,.5)}}
 #promosV{padding:14px 16px 80px;max-width:1000px;margin:0 auto}
 .pro-item{display:flex;gap:16px}
 .pro-img{width:170px;flex:none;display:flex;flex-direction:column;gap:6px;align-items:stretch;text-align:center}
@@ -517,6 +521,12 @@ function setP(k, campo, v){ const p = promos[k];
   if (campo === "codigo") v = v.toUpperCase().replace(/\s+/g, "");
   if (v === "" || v === false && campo !== "activa") delete p[campo]; else p[campo] = v; marcarPro(); }
 function nuevaPromo(clave){
+  if (clave === "__propia") {
+    promos.unshift({ id: "pr" + Date.now().toString(36), titulo: "Nueva promoción", activa: true, popup: true, propia: true, desde: ymd(new Date()), hasta: ymd(addDias(new Date(), 7)) });
+    marcarPro(); pintarPromosEd();
+    setTimeout(() => { const b = document.querySelector(".pro-item .subir-propia"); if (b) { b.classList.add("brilla"); b.scrollIntoView({ block: "center", behavior: "smooth" }); } }, 100);
+    return;
+  }
   const pr = PRESETS[clave || "koffit"], f = proximaFecha(pr) || { desde: ymd(new Date()), hasta: ymd(addDias(new Date(), 7)) };
   promos.unshift({ id: "pr" + Date.now().toString(36), titulo: pr.titulo, texto: pr.sub, codigo: pr.cod, tipo: "%", valor: 10, desde: f.desde, hasta: f.hasta, activa: true, popup: true, gen: { preset: clave || "koffit", titulo: pr.titulo, sub: pr.sub, c1: pr.c1, c2: pr.c2, tx: pr.tx, emo: pr.emo } });
   marcarPro(); pintarPromosEd(); abrirGenerador(0);
@@ -533,15 +543,16 @@ function pintarPromosEd(){
   document.getElementById("promosV").innerHTML = `
   <div class="ed-barra"><button class="guardar" onclick="guardarPromosBtn(this)">Guardar promociones</button><span id="proEstado">${proSucio ? "Cambios sin guardar" : "Todo guardado"}</span>
     <select class="q-carta" style="flex:0 0 auto;width:auto;min-width:0" onchange="if(this.value){nuevaPromo(this.value);this.value=''}">
-      <option value="">+ Nueva promoción…</option>${Object.entries(PRESETS).map(([k, v]) => `<option value="${k}">${v.nombre}</option>`).join("")}
+      <option value="">+ Nueva promoción…</option><option value="__propia">📤 Con mi propia imagen</option>${Object.entries(PRESETS).map(([k, v]) => `<option value="${k}">${v.nombre}</option>`).join("")}
     </select></div>
-  <p class="ed-ayuda">Las promociones activas aparecen en la carta. Si tienen código, el cliente lo ingresa al pedir y el descuento se aplica solo. Puedes subir tu propio afiche o generarlo aquí con las plantillas de fechas especiales.</p>
+  <p class="ed-ayuda"><b>¿Tienes tu propio afiche?</b> Elige «📤 Con mi propia imagen» o toca «Subir mi imagen» en una promo: se mostrará tal cual. El código y el descuento son opcionales. Las promociones activas aparecen en la carta. Si tienen código, el cliente lo ingresa al pedir y el descuento se aplica solo. Puedes subir tu propio afiche o generarlo aquí con las plantillas de fechas especiales.</p>
   ${!promos.length ? `<div class="vacio">Aún no hay promociones. Elige una fecha especial en «+ Nueva promoción…» para crear la primera.</div>` : ""}
   ${promos.map((p, k) => { const [et, col] = estadoPromo(p); return `
   <div class="bloque pro-item">
     <div class="pro-img">${p.imagen ? `<img src="${q(p.imagen)}" alt="">` : `<span>Sin afiche</span>`}
-      <button class="mini" onclick="abrirGenerador(${k})">🎨 Generar afiche</button>
-      <label class="mini">📤 Subir imagen<input type="file" accept="image/*" hidden onchange="subirAfiche(${k},this)"></label>
+      ${p.imagen ? `<small class="tipo-img">${p.gen ? "Afiche de plantilla" : "✓ Tu imagen"}</small>` : ""}
+      <label class="mini subir-propia">📤 ${p.imagen && !p.gen ? "Cambiar mi imagen" : "Subir mi imagen"}<input type="file" accept="image/*" hidden onchange="subirAfiche(${k},this)"></label>
+      <button class="mini" onclick="if(!promos[${k}].imagen||promos[${k}].gen||confirm('Esto reemplazará tu imagen por un afiche de plantilla. ¿Seguir?'))abrirGenerador(${k})">🎨 Generar con plantilla</button>
       ${p.imagen ? `<a class="mini" href="${q(p.imagen)}" download="promo-koffit.jpg" target="_blank">⬇️ Descargar</a>` : ""}
     </div>
     <div class="ed-campos">
@@ -568,7 +579,10 @@ function pintarPromosEd(){
 }
 async function subirAfiche(k, input){
   const f = input.files[0]; if (!f) return;
-  try { const r = await Api.subirFoto(PIN, await achicar(f)); if (!r.ok) throw 0; promos[k].imagen = r.url; marcarPro(); pintarPromosEd(); }
+  const box = input.closest(".pro-img"); if (box) box.querySelector("img,span").outerHTML = `<span>Subiendo…</span>`;
+  try { const r = await Api.subirFoto(PIN, await achicar(f)); if (!r.ok) throw 0;
+    // imagen propia: se usa tal cual y nunca se reemplaza por la plantilla
+    promos[k].imagen = r.url; delete promos[k].gen; delete promos[k].genFirma; promos[k].propia = true; marcarPro(); pintarPromosEd(); }
   catch { alert("No se pudo subir la imagen."); }
 }
 const firmaPromo = p => JSON.stringify([p.valor, p.tipo, p.codigo, p.desde, p.hasta]);
